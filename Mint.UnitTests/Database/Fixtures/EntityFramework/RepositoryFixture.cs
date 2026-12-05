@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Mint.Database;
+using Mint.Database.Entities.UserInteractive.Tournaments;
 using Mint.Database.Infrastructure.DI;
 using Mint.Database.Seeding;
 
@@ -76,6 +77,7 @@ public class RepositoryFixture
         context.Buttons.RemoveRange(context.Buttons);
         context.Votes.RemoveRange(context.Votes);
         context.Payouts.RemoveRange(context.Payouts);
+        context.Tournaments.RemoveRange(context.Tournaments);
 
         await context.SaveChangesAsync(cancellationToken);
 

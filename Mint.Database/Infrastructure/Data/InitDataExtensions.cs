@@ -4,6 +4,7 @@ using Mint.Database.Infrastructure.Data.Bot;
 using Mint.Database.Infrastructure.Data.Promts;
 using Mint.Database.Infrastructure.Data.Ranks;
 using Mint.Database.Infrastructure.Data.Settings;
+using Mint.Database.Infrastructure.Data.Tournaments;
 
 namespace Mint.Database.Infrastructure.Data;
 
@@ -25,5 +26,6 @@ public static class InitDataExtensions
         modelBuilder.InitRankConfigData();
         modelBuilder.InitBotData();
         modelBuilder.InitSettingsData();
+        modelBuilder.InitTournamentData();
     }
 }

@@ -12,6 +12,7 @@ using Mint.Database.Entities.System.Settings;
 using Mint.Database.Entities.UserInteractive.Bonuses;
 using Mint.Database.Entities.UserInteractive.Duels;
 using Mint.Database.Entities.UserInteractive.Stats;
+using Mint.Database.Entities.UserInteractive.Tournaments;
 using Mint.Database.Entities.UserInteractive.UserCategories;
 using Mint.Database.Entities.UserInteractive.Votes;
 using Mint.Database.Entities.Users;
@@ -104,6 +105,11 @@ public class MintDbContext : DbContext
     /// Buttons
     /// </summary>
     public DbSet<ButtonEntity> Buttons { get; set; }
+
+    /// <summary>
+    /// Tournaments
+    /// </summary>
+    public DbSet<TournamentEntity> Tournaments { get; set; }
 
     /// <summary>
     /// User sessions
@@ -430,6 +436,24 @@ public class MintDbContext : DbContext
                 .HasDefaultValue(true);
 
             entity.Property(e => e.Code)
+                .IsRequired();
+        });
+
+        modelBuilder.Entity<TournamentEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Name)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            entity.Property(e => e.Description)
+                .HasMaxLength(2000);
+
+            entity.Property(e => e.Status)
+                .IsRequired();
+
+            entity.Property(e => e.StartedAt)
                 .IsRequired();
         });
 
