@@ -36,4 +36,13 @@ public interface ITournamentRepository
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>True if tournament was completed</returns>
     Task<bool> CompleteTournamentAsync(long tournamentId, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Create a new tournament with settings from ITournamentSettingsRepository
+    /// </summary>
+    /// <param name="name">Tournament name</param>
+    /// <param name="description">Tournament description</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>ID of the created tournament</returns>
+    Task<long> CreateTournamentAsync(string name, string description, CancellationToken cancellationToken);
 }

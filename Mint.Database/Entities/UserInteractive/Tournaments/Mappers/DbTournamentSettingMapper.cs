@@ -4,21 +4,19 @@ using Mint.Database.Entities.UserInteractive.Tournaments.Dto;
 namespace Mint.Database.Entities.UserInteractive.Tournaments.Mappers;
 
 /// <inheritdoc/>
-public class DbTournamentMapper : IDbEntityMapper<TournamentEntity, TournamentDto>
+public class DbTournamentSettingMapper : IDbEntityMapper<TournamentSettingEntity, TournamentSettingDto>
 {
     /// <inheritdoc/>
-    public TournamentDto Map(TournamentEntity entity)
+    public TournamentSettingDto Map(TournamentSettingEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
 
-        return new TournamentDto
+        return new TournamentSettingDto
         {
             Id = entity.Id,
             Name = entity.Name,
             Description = entity.Description,
-            Status = entity.Status,
-            StartedAt = entity.StartedAt,
-            EndedAt = entity.EndedAt
+            Type = entity.Type
         };
     }
 }

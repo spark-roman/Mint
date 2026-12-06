@@ -10,15 +10,15 @@ namespace Mint.UnitTests.Database.Repositories;
 /// <summary>
 /// Tests for <see cref="TournamentRepository"/>
 /// </summary>
-public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
+public class TournamentRepositoryTests : IClassFixture<TournamentRepositoryFixture>
 {
-    private readonly RepositoryFixture _fixture;
+    private readonly TournamentRepositoryFixture _fixture;
 
     /// <summary>
     /// Initial constructor
     /// </summary>
     /// <param name="fixture">Repository fixture</param>
-    public TournamentRepositoryTests(RepositoryFixture fixture)
+    public TournamentRepositoryTests(TournamentRepositoryFixture fixture)
     {
         ArgumentNullException.ThrowIfNull(fixture);
         _fixture = fixture;
@@ -115,7 +115,7 @@ public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
         var dbContextFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<MintDbContext>>();
         await _fixture.ResetAsync(CancellationToken.None);
 
-        var tournamentId = await CreateTournamentAsync(dbContextFactory, "Турнир 1", TournamentStatus.Active, CancellationToken.None);
+        var tournamentId = await CreateTournamentInContext(dbContextFactory, "Турнир 1", TournamentStatus.Active, CancellationToken.None);
 
         // Act
         var result = await repository.GetTournamentByIdAsync(tournamentId, CancellationToken.None);
@@ -173,7 +173,7 @@ public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
         var dbContextFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<MintDbContext>>();
         await _fixture.ResetAsync(CancellationToken.None);
 
-        await CreateTournamentAsync(dbContextFactory, "Турнир", TournamentStatus.Active, CancellationToken.None);
+        await CreateTournamentInContext(dbContextFactory, "Турнир", TournamentStatus.Active, CancellationToken.None);
 
         // Act
         var result = await repository.HasActiveTournamentAsync(CancellationToken.None);
@@ -194,7 +194,7 @@ public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
         var dbContextFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<MintDbContext>>();
         await _fixture.ResetAsync(CancellationToken.None);
 
-        await CreateTournamentAsync(dbContextFactory, "Турнир", TournamentStatus.Completed, CancellationToken.None);
+        await CreateTournamentInContext(dbContextFactory, "Турнир", TournamentStatus.Completed, CancellationToken.None);
 
         // Act
         var result = await repository.HasActiveTournamentAsync(CancellationToken.None);
@@ -215,7 +215,7 @@ public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
         var dbContextFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<MintDbContext>>();
         await _fixture.ResetAsync(CancellationToken.None);
 
-        var tournamentId = await CreateTournamentAsync(dbContextFactory, "Турнир", TournamentStatus.Active, CancellationToken.None);
+        var tournamentId = await CreateTournamentInContext(dbContextFactory, "Турнир", TournamentStatus.Active, CancellationToken.None);
 
         // Act
         var result = await repository.CompleteTournamentAsync(tournamentId, CancellationToken.None);
@@ -261,7 +261,7 @@ public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
         var dbContextFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<MintDbContext>>();
         await _fixture.ResetAsync(CancellationToken.None);
 
-        var tournamentId = await CreateTournamentAsync(dbContextFactory, "Турнир", TournamentStatus.Completed, CancellationToken.None);
+        var tournamentId = await CreateTournamentInContext(dbContextFactory, "Турнир", TournamentStatus.Completed, CancellationToken.None);
 
         // Act
         var result = await repository.CompleteTournamentAsync(tournamentId, CancellationToken.None);
@@ -283,7 +283,7 @@ public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
         await _fixture.ResetAsync(CancellationToken.None);
 
         var startedAt = DateTimeOffset.UtcNow.AddHours(-24);
-        var tournamentId = await CreateTournamentAsync(dbContextFactory, "Турнир", TournamentStatus.Active, startedAt, CancellationToken.None);
+        var tournamentId = await CreateTournamentInContext(dbContextFactory, "Турнир", TournamentStatus.Active, startedAt, CancellationToken.None);
 
         // Act
         await repository.CompleteTournamentAsync(tournamentId, CancellationToken.None);
@@ -309,7 +309,7 @@ public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
         await _fixture.ResetAsync(CancellationToken.None);
 
         var startedAt = DateTimeOffset.UtcNow.AddHours(-48);
-        var tournamentId = await CreateTournamentAsync(dbContextFactory, "Полный турнир", TournamentStatus.Completed, startedAt, CancellationToken.None);
+        var tournamentId = await CreateTournamentInContext(dbContextFactory, "Полный турнир", TournamentStatus.Completed, startedAt, CancellationToken.None);
 
         // Act
         var result = await repository.GetTournamentByIdAsync(tournamentId, CancellationToken.None);
@@ -318,6 +318,8 @@ public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
         Assert.NotNull(result);
         Assert.Equal("Полный турнир", result.Name);
         Assert.Equal(TournamentStatus.Completed, result.Status);
+        Assert.True(result.StartedAt > DateTimeOffset.MinValue);
+        Assert.True(result.EndedAt > DateTimeOffset.MinValue);
     }
 
     /// <summary>
@@ -336,14 +338,14 @@ public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
         context.Tournaments.Add(new TournamentEntity
         {
             Name = "Активный",
-            Description = "Описание",
+            Description = "Описание турнира",
             Status = TournamentStatus.Active,
             StartedAt = DateTimeOffset.UtcNow
         });
         context.Tournaments.Add(new TournamentEntity
         {
             Name = "Завершённый",
-            Description = "Описание",
+            Description = "Описание турнира",
             Status = TournamentStatus.Completed,
             StartedAt = DateTimeOffset.UtcNow.AddHours(-48),
             EndedAt = DateTimeOffset.UtcNow.AddHours(-24)
@@ -351,7 +353,7 @@ public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
         context.Tournaments.Add(new TournamentEntity
         {
             Name = "Запланированный",
-            Description = "Описание",
+            Description = "Описание турнира",
             Status = TournamentStatus.Planned,
             StartedAt = DateTimeOffset.UtcNow.AddHours(24)
         });
@@ -365,16 +367,63 @@ public class TournamentRepositoryTests : IClassFixture<RepositoryFixture>
         Assert.Equal("Активный", result.Name);
     }
 
-    private async Task<long> CreateTournamentAsync(
+    /// <summary>
+    /// Verifies that creating a tournament works correctly.
+    /// </summary>
+    [Fact]
+    public async Task CreateTournamentAsync_CreatesTournament()
+    {
+        // Arrange
+        using var scope = _fixture.ServiceProvider.CreateScope();
+        var repository = scope.ServiceProvider.GetRequiredService<ITournamentRepository>();
+        await _fixture.ResetAsync(CancellationToken.None);
+
+        // Act
+        var tournamentId = await repository.CreateTournamentAsync("Тестовый турнир", "Описание", CancellationToken.None);
+
+        // Assert
+        Assert.True(tournamentId > 0);
+
+        var tournament = await repository.GetTournamentByIdAsync(tournamentId, CancellationToken.None);
+        Assert.NotNull(tournament);
+        Assert.Equal("Тестовый турнир", tournament.Name);
+        Assert.Equal("Описание", tournament.Description);
+        Assert.Equal(TournamentStatus.Active, tournament.Status);
+    }
+
+    /// <summary>
+    /// Verifies that creating a tournament when one already exists returns the existing one.
+    /// </summary>
+    [Fact]
+    public async Task CreateTournamentAsync_ExistingTournament_ReturnsExisting()
+    {
+        // Arrange
+        using var scope = _fixture.ServiceProvider.CreateScope();
+        var repository = scope.ServiceProvider.GetRequiredService<ITournamentRepository>();
+        var dbContextFactory = scope.ServiceProvider.GetRequiredService<IDbContextFactory<MintDbContext>>();
+        await _fixture.ResetAsync(CancellationToken.None);
+
+        await CreateTournamentInContext(dbContextFactory, "Существующий", TournamentStatus.Active, CancellationToken.None);
+
+        // Act
+        var newTournamentId = await repository.CreateTournamentAsync("Новый", "Описание", CancellationToken.None);
+        var existingTournament = await repository.GetActiveTournamentAsync(CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(existingTournament);
+        Assert.Equal("Существующий", existingTournament.Name);
+    }
+
+    private async Task<long> CreateTournamentInContext(
         IDbContextFactory<MintDbContext> dbContextFactory,
         string name,
         TournamentStatus status,
         CancellationToken cancellationToken)
     {
-        return await CreateTournamentAsync(dbContextFactory, name, status, DateTimeOffset.UtcNow, cancellationToken);
+        return await CreateTournamentInContext(dbContextFactory, name, status, DateTimeOffset.UtcNow, cancellationToken);
     }
 
-    private async Task<long> CreateTournamentAsync(
+    private async Task<long> CreateTournamentInContext(
         IDbContextFactory<MintDbContext> dbContextFactory,
         string name,
         TournamentStatus status,

@@ -1,5 +1,4 @@
 using Microsoft.Extensions.DependencyInjection;
-using Mint.Database.Entities.UserInteractive.Tournaments.Mappers;
 using Mint.Database.Entities.UserInteractive.Tournaments.Repositories;
 
 namespace Mint.Database.Infrastructure.DI.UserInteractive;

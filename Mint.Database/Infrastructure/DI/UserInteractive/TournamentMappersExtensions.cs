@@ -1,8 +1,8 @@
-using Mint.Common.Contracts.Mappers;
 using Microsoft.Extensions.DependencyInjection;
+using Mint.Common.Contracts.Mappers;
+using Mint.Database.Entities.UserInteractive.Tournaments;
 using Mint.Database.Entities.UserInteractive.Tournaments.Dto;
 using Mint.Database.Entities.UserInteractive.Tournaments.Mappers;
-using TournamentEntity = Mint.Database.Entities.UserInteractive.Tournaments.TournamentEntity;
 
 namespace Mint.Database.Infrastructure.DI.UserInteractive;
 
@@ -17,6 +17,8 @@ public static class TournamentMappersExtensions
     /// <param name="services">Service collection</param>
     public static void RegisterTournamentMappers(this IServiceCollection services)
     {
-        services.AddSingleton<IDbEntityMapper<TournamentEntity, TournamentDto>, DbTournamentMapper>();
+        services.AddSingleton<IDbTournamentWithSettingsMapper, DbTournamentWithSettingsMapper>();
+        services.AddSingleton<IDbEntityMapper<TournamentSettingNumberValueEntity, TournamentSettingNumberValueDto>, DbTournamentSettingNumberValueMapper>();
+        services.AddSingleton<IDbEntityMapper<TournamentSettingDateValueEntity, TournamentSettingDateValueDto>, DbTournamentSettingDateValueMapper>();
     }
 }

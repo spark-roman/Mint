@@ -34,4 +34,14 @@ public record TournamentDto
     /// Tournament end timestamp (nullable)
     /// </summary>
     public DateTimeOffset? EndedAt { get; init; }
+
+    /// <summary>
+    /// Number setting values
+    /// </summary>
+    public IReadOnlyCollection<TournamentSettingNumberValueDto> NumberValues { get; init; } = [];
+
+    /// <summary>
+    /// Date setting values
+    /// </summary>
+    public IReadOnlyCollection<TournamentSettingDateValueDto> DateValues { get; init; } = [];
 }

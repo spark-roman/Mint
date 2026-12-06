@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using Mint.Database.Entities.UserInteractive.Tournaments;
 using Mint.Database.Entities.UserInteractive.Tournaments.Initializers;
@@ -17,6 +19,26 @@ public static class InitTournamentExtensions
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
 
-        modelBuilder.Entity<TournamentEntity>().HasData(new TournamentInitializer().Get());
+        var initializer = new TournamentInitializer();
+
+        modelBuilder.Entity<TournamentSettingEntity>().HasData(initializer.Settings);
+
+        modelBuilder.Entity<TournamentEntity>().HasData(initializer.Tournaments);
+
+        modelBuilder.Entity<TournamentSettingNumberValueEntity>().HasData(initializer.NumberValues.Select(v => new
+        {
+            v.Id,
+            v.TournamentId,
+            v.SettingId,
+            v.NumberValue
+        }));
+
+        modelBuilder.Entity<TournamentSettingDateValueEntity>().HasData(initializer.DateValues.Select(v => new
+        {
+            v.Id,
+            v.TournamentId,
+            v.SettingId,
+            v.DateValue
+        }));
     }
 }
