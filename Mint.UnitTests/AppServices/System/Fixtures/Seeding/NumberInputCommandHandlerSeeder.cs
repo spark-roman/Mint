@@ -15,7 +15,7 @@ namespace Mint.UnitTests.AppServices.System.Fixtures.Seeding;
 /// <summary>
 /// Seeder for number input command handler test data.
 /// </summary>
-public static class NumberInputCommandHandlerSeeder
+internal static class NumberInputCommandHandlerSeeder
 {
     /// <summary>
     /// Seeds the database with test data for number input command handler tests.

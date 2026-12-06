@@ -10,7 +10,7 @@ namespace Mint.UnitTests.AppServices.UsersInteractive.Seeding;
 /// <summary>
 /// Seeder for bonus calculation handler test data.
 /// </summary>
-public static class BonusCalculationHandlerSeeder
+internal static class BonusCalculationHandlerSeeder
 {
     /// <summary>
     /// Seeds the database with test data for bonus calculation handler tests.

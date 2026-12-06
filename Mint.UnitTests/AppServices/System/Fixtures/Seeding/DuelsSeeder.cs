@@ -10,7 +10,7 @@ namespace Mint.UnitTests.AppServices.System.Fixtures.Seeding;
 /// <summary>
 /// Seeder for duel generation test data using EF Core entities.
 /// </summary>
-public static class DuelsSeeder
+internal static class DuelsSeeder
 {
     /// <summary>
     /// Seeds the database with AI prompts and categories using EF Core entities.

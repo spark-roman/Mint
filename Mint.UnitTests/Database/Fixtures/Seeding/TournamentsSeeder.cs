@@ -6,7 +6,7 @@ namespace Mint.UnitTests.Database.Fixtures.Seeding;
 /// <summary>
 /// Seeder for tournament entities
 /// </summary>
-public static class TournamentsSeeder
+internal static class TournamentsSeeder
 {
     /// <summary>
     /// Seed tournament settings into database context

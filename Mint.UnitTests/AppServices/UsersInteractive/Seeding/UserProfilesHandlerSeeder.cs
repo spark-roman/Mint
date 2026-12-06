@@ -12,7 +12,7 @@ namespace Mint.UnitTests.AppServices.UsersInteractive.Seeding;
 /// <summary>
 /// Seeder for user profiles handler test data using EF Core entities.
 /// </summary>
-public static class UserProfilesHandlerSeeder
+internal static class UserProfilesHandlerSeeder
 {
     /// <summary>
     /// Seeds the database with test data for user profiles handler tests.

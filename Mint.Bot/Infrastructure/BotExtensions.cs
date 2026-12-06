@@ -9,7 +9,7 @@ namespace Mint.Bot.Infrastructure;
 /// <summary>
 /// Bot DI extension methods.
 /// </summary>
-public static class BotExtensions
+internal static class BotExtensions
 {
     /// <summary>
     /// Registers bot services.

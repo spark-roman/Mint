@@ -9,7 +9,7 @@ namespace Mint.UnitTests.AppServices.System.Fixtures.Seeding;
 /// <summary>
 /// Seeder for leaderboard command handler test data.
 /// </summary>
-public static class LeaderboardCommandHandlerSeeder
+internal static class LeaderboardCommandHandlerSeeder
 {
     /// <summary>
     /// Seeds the database with test data for leaderboard command handler tests.

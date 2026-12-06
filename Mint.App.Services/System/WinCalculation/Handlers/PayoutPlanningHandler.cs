@@ -40,11 +40,17 @@ public sealed class PayoutPlanningHandler(
 
         if (expiredDuels is null || expiredDuels.Count == 0)
         {
-            _logger.LogInformation("No expired duels to settle");
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("No expired duels to settle");
+            }
             return 0;
         }
 
-        _logger.LogInformation("Settling {Count} expired duels", expiredDuels.Count);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Settling {Count} expired duels", expiredDuels.Count);
+        }
 
         var settledCount = 0;
         
@@ -57,10 +63,13 @@ public sealed class PayoutPlanningHandler(
 
                 await PlanDuelPayoutAsync(duel, winningOptionId, votes.AsReadOnly(), cancellationToken);
 
-                _logger.LogInformation(
-                    "Duel {DuelId} settled with winning option {WinningOptionId} by majority vote",
-                    duel.Id,
-                    winningOptionId);
+                if (_logger.IsEnabled(LogLevel.Information))
+                {
+                    _logger.LogInformation(
+                        "Duel {DuelId} settled with winning option {WinningOptionId} by majority vote",
+                        duel.Id,
+                        winningOptionId);
+                }
 
                 await _duelRepository.CloseDuelAsync(duel.Id, cancellationToken);
 
@@ -72,11 +81,17 @@ public sealed class PayoutPlanningHandler(
             }
             catch (InvalidOperationException ex)
             {
-                _logger.LogError(ex, "Failed to settle duel {DuelId}", duel.Id);
+                if (_logger.IsEnabled(LogLevel.Error))
+                {
+                    _logger.LogError(ex, "Failed to settle duel {DuelId}", duel.Id);
+                }
             }
             catch (DbUpdateException ex)
             {
-                _logger.LogError(ex, "Failed to settle duel {DuelId}", duel.Id);
+                if (_logger.IsEnabled(LogLevel.Error))
+                {
+                    _logger.LogError(ex, "Failed to settle duel {DuelId}", duel.Id);
+                }
             }
         }
 
@@ -115,15 +130,21 @@ public sealed class PayoutPlanningHandler(
 
         if (payoutCount == 0)
         {
-            _logger.LogWarning("No payout instructions for duel {DuelId}", duel.Id);
+            if (_logger.IsEnabled(LogLevel.Warning))
+            {
+                _logger.LogWarning("No payout instructions for duel {DuelId}", duel.Id);
+            }
         }
         else
         {
-            _logger.LogInformation(
-                "Duel {DuelId} settled: {PayoutCount} payouts, total {TotalPayout}",
-                duel.Id,
-                payoutCount,
-                totalPayout);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation(
+                    "Duel {DuelId} settled: {PayoutCount} payouts, total {TotalPayout}",
+                    duel.Id,
+                    payoutCount,
+                    totalPayout);
+            }
         }
     }
 }

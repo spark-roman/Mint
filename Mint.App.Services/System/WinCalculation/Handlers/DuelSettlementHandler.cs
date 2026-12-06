@@ -21,14 +21,23 @@ public sealed class DuelSettlementHandler(
     {
         try
         {
-            _logger.LogInformation("Starting payout planning at {Time}", DateTimeOffset.UtcNow);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("Starting payout planning at {Time}", DateTimeOffset.UtcNow);
+            }
             var count = await _payoutPlanningHandler.PlanDuelPayoutsAsync(cancellationToken);
-            _logger.LogInformation("Payout planning completed. Settled {Count} duels at {Time}", count, DateTimeOffset.UtcNow);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("Payout planning completed. Settled {Count} duels at {Time}", count, DateTimeOffset.UtcNow);
+            }
             return count;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to plan duel payouts");
+            if (_logger.IsEnabled(LogLevel.Error))
+            {
+                _logger.LogError(ex, "Failed to plan duel payouts");
+            }
             throw;
         }
     }
@@ -38,14 +47,23 @@ public sealed class DuelSettlementHandler(
     {
         try
         {
-            _logger.LogInformation("Starting payout execution at {Time}", DateTimeOffset.UtcNow);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("Starting payout execution at {Time}", DateTimeOffset.UtcNow);
+            }
             var count = await _payoutExecutionHandler.ExecutePendingPayoutsAsync(cancellationToken);
-            _logger.LogInformation("Payout execution completed. Processed {Count} payouts at {Time}", count, DateTimeOffset.UtcNow);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("Payout execution completed. Processed {Count} payouts at {Time}", count, DateTimeOffset.UtcNow);
+            }
             return count;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to execute pending payouts");
+            if (_logger.IsEnabled(LogLevel.Error))
+            {
+                _logger.LogError(ex, "Failed to execute pending payouts");
+            }
             throw;
         }
     }

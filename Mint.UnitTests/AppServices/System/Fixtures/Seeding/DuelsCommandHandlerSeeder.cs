@@ -9,7 +9,7 @@ namespace Mint.UnitTests.AppServices.System.Fixtures.Seeding;
 /// <summary>
 /// Seeder for duels command handler test data.
 /// </summary>
-public static class DuelsCommandHandlerSeeder
+internal static class DuelsCommandHandlerSeeder
 {
     /// <summary>
     /// Seeds the database with test data for duels command handler tests.

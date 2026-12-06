@@ -33,7 +33,10 @@ public sealed class GoogleNewsCollectionHandler(
     /// <inheritdoc/>
     public async Task<NewsCollectionResult> CollectAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Starting news collection using GNews (DaysBack: {DaysBack})", _settings.DaysBack);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Starting news collection using GNews (DaysBack: {DaysBack})", _settings.DaysBack);
+        }
 
         var result = new NewsCollectionResult
         {
@@ -45,13 +48,22 @@ public sealed class GoogleNewsCollectionHandler(
         };
 
         var cutoffDate = _timeProvider.GetUtcNow().AddDays(-_settings.DaysBack);
-        _logger.LogDebug("Using cutoff date: {CutoffDate}", cutoffDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            _logger.LogDebug("Using cutoff date: {CutoffDate}", cutoffDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        }
 
         var existingLinks = await _newsRepository.GetLinksSinceAsync(cutoffDate, cancellationToken);
-        _logger.LogDebug("Loaded {LinkCount} existing links since {CutoffDate}", existingLinks.Count, cutoffDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            _logger.LogDebug("Loaded {LinkCount} existing links since {CutoffDate}", existingLinks.Count, cutoffDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture));
+        }
 
         var categories = await _categoryRepository.GetAllActiveForAIAsync(cancellationToken);
-        _logger.LogInformation("Found {Count} active categories for GNews collection", categories.Count);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Found {Count} active categories for GNews collection", categories.Count);
+        }
 
         var allNewItems = new List<NewsCreateDto>();
         var seenLinks = new HashSet<string>();
@@ -61,7 +73,10 @@ public sealed class GoogleNewsCollectionHandler(
             try
             {
                 var query = GenerateSearchQuery(category);
-                _logger.LogDebug("Searching news for category '{CategoryCode}' with query: {Query}", category.Code, query);
+                if (_logger.IsEnabled(LogLevel.Debug))
+                {
+                    _logger.LogDebug("Searching news for category '{CategoryCode}' with query: {Query}", category.Code, query);
+                }
 
                 var newsItems = await _googleNewsClient.SearchAsync(query, category.Code, cancellationToken);
                 result.TotalFetched += newsItems.Count;
@@ -93,7 +108,10 @@ public sealed class GoogleNewsCollectionHandler(
             {
                 result.FailedSources++;
                 result.Errors.Add($"Category '{category.Code}': {ex.Message}");
-                _logger.LogError(ex, "Failed to collect news for category '{CategoryCode}'", category.Code);
+                if (_logger.IsEnabled(LogLevel.Error))
+                {
+                    _logger.LogError(ex, "Failed to collect news for category '{CategoryCode}'", category.Code);
+                }
             }
         }
 
@@ -103,12 +121,15 @@ public sealed class GoogleNewsCollectionHandler(
             result.NewSaved = allNewItems.Count;
         }
 
-        _logger.LogInformation(
-            "GNews collection completed. Total: {Total}, New: {New}, Duplicates: {Duplicates}, Failed: {Failed}",
-            result.TotalFetched,
-            result.NewSaved,
-            result.SkippedDuplicates,
-            result.FailedSources);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation(
+                "GNews collection completed. Total: {Total}, New: {New}, Duplicates: {Duplicates}, Failed: {Failed}",
+                result.TotalFetched,
+                result.NewSaved,
+                result.SkippedDuplicates,
+                result.FailedSources);
+        }
 
         return result;
     }

@@ -23,19 +23,31 @@ public abstract class HangfireJobBase(ILogger logger)
 
         try
         {
-            _logger.LogInformation("{JobName} started at {Time}", jobName, DateTimeOffset.UtcNow);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("{JobName} started at {Time}", jobName, DateTimeOffset.UtcNow);
+            }
 
             var count = await execute(cts.Token);
 
-            _logger.LogInformation("{JobName} completed. Processed {Count} items.", jobName, count);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("{JobName} completed. Processed {Count} items.", jobName, count);
+            }
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning("{JobName} was cancelled", jobName);
+            if (_logger.IsEnabled(LogLevel.Warning))
+            {
+                _logger.LogWarning("{JobName} was cancelled", jobName);
+            }
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "{JobName} failed", jobName);
+            if (_logger.IsEnabled(LogLevel.Error))
+            {
+                _logger.LogError(ex, "{JobName} failed", jobName);
+            }
             throw;
         }
     }

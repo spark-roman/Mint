@@ -15,14 +15,20 @@ public sealed class DuelPayoutService(
     /// <inheritdoc />
     public async Task<int> ProcessExpiredDuelsPayoutsAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Starting payouts plan generation at {Time}", DateTimeOffset.UtcNow);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Starting payouts plan generation at {Time}", DateTimeOffset.UtcNow);
+        }
 
         var settledCount = await _settlementHandler.PlanDuelPayoutsAsync(cancellationToken);
 
-        _logger.LogInformation(
-            "Completed duel payouts processing. Settled {Count} duels at {Time}",
-            settledCount,
-            DateTimeOffset.UtcNow);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation(
+                "Completed duel payouts processing. Settled {Count} duels at {Time}",
+                settledCount,
+                DateTimeOffset.UtcNow);
+        }
 
         return settledCount;
     }
@@ -30,14 +36,20 @@ public sealed class DuelPayoutService(
     /// <inheritdoc />
     public async Task<int> ExecutePendingPayoutsAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Starting payouts plan execution at {Time}", DateTimeOffset.UtcNow);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Starting payouts plan execution at {Time}", DateTimeOffset.UtcNow);
+        }
 
         var processedCount = await _settlementHandler.ExecutePendingPayoutsAsync(cancellationToken);
 
-        _logger.LogInformation(
-            "Completed pending payouts processing. Processed {Count} duels at {Time}",
-            processedCount,
-            DateTimeOffset.UtcNow);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation(
+                "Completed pending payouts processing. Processed {Count} duels at {Time}",
+                processedCount,
+                DateTimeOffset.UtcNow);
+        }
 
         return processedCount;
     }

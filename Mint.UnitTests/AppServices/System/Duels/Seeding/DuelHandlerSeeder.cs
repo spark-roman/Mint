@@ -11,7 +11,7 @@ namespace Mint.UnitTests.AppServices.System.Duels.Seeding;
 /// <summary>
 /// Seeder for duel handler test data.
 /// </summary>
-public static class DuelHandlerSeeder
+internal static class DuelHandlerSeeder
 {
     /// <summary>
     /// Seeds the database with test data for duel handler tests.

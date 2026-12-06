@@ -53,7 +53,10 @@ public class NumberInputCommandHandler(
     {
         ArgumentNullException.ThrowIfNull(tgUser);
 
-        _logger.LogInformation("NumberInputHandler: processing '{Input}' for user {UserId}", inputData, tgUser.Id);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("NumberInputHandler: processing '{Input}' for user {UserId}", inputData, tgUser.Id);
+        }
 
         if (!decimal.TryParse(inputData, NumberStyles.Any, CultureInfo.InvariantCulture, out var amount) || amount <= 0)
         {
@@ -99,7 +102,10 @@ public class NumberInputCommandHandler(
             };
         }
 
-        _logger.LogInformation("Session found: {SessionId}, Data: {Data}", session.Id, session.Data);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Session found: {SessionId}, Data: {Data}", session.Id, session.Data);
+        }
 
         Dictionary<string, object>? sessionData;
 
@@ -109,7 +115,10 @@ public class NumberInputCommandHandler(
         }
         catch (JsonException ex)
         {
-            _logger.LogError(ex, "Failed to deserialize session data");
+            if (_logger.IsEnabled(LogLevel.Error))
+            {
+                _logger.LogError(ex, "Failed to deserialize session data");
+            }
             return new CommandResult
             {
                 Message = "❌ Ошибка чтения данных сессии. Попробуйте начать заново.",
@@ -135,7 +144,10 @@ public class NumberInputCommandHandler(
         var optionId = ((JsonElement)optionIdValue).GetInt64();
         var messageId = ((JsonElement)messageIdValue).GetInt32();
 
-        _logger.LogInformation("DuelId: {DuelId}, OptionId: {OptionId}, Amount: {Amount}", duelId, optionId, amount);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("DuelId: {DuelId}, OptionId: {OptionId}, Amount: {Amount}", duelId, optionId, amount);
+        }
 
         var result = await _duelHandler.PlaceBetAsync(tgUser.Id, duelId, optionId, amount, cancellationToken);
 

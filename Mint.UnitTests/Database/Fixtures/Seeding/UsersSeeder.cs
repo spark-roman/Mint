@@ -12,7 +12,7 @@ namespace Mint.Database.Seeding;
 /// <summary>
 /// Seeder for user entities
 /// </summary>
-public static class UsersSeeder
+internal static class UsersSeeder
 {
     /// <summary>
     /// Seed test users into database context

@@ -13,7 +13,7 @@ namespace Mint.UnitTests.AppServices.System.Fixtures.Seeding;
 /// <summary>
 /// Seeder for claim bonus command handler test data.
 /// </summary>
-public static class ClaimBonusCommandHandlerSeeder
+internal static class ClaimBonusCommandHandlerSeeder
 {
     /// <summary>
     /// Seeds the database with test data for claim bonus command handler tests.

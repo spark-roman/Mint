@@ -11,7 +11,7 @@ namespace Mint.UnitTests.AppServices.System.WinCalculation.Seeding;
 /// <summary>
 /// Seeder for duel calculation handler test data.
 /// </summary>
-public static class DuelCalculationHandlerSeeder
+internal static class DuelCalculationHandlerSeeder
 {
     /// <summary>
     /// Seeds the database with test data for duel calculation handler tests.
