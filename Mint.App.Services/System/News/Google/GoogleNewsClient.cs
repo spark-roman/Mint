@@ -36,14 +36,20 @@ public sealed class GoogleNewsClient(
 
         }.Uri;
 
-        _logger.LogDebug("GNews request: {Uri}", uri);
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            _logger.LogDebug("GNews request: {Uri}", uri);
+        }
 
         try
         {
             var response = await _httpClient.GetAsync(uri, cancellationToken);
             var content = await response.Content.ReadAsStringAsync(cancellationToken);
 
-            _logger.LogDebug("GNews response ({StatusCode}): {Content}", response.StatusCode, content);
+            if (_logger.IsEnabled(LogLevel.Debug))
+            {
+                _logger.LogDebug("GNews response ({StatusCode}): {Content}", response.StatusCode, content);
+            }
 
             response.EnsureSuccessStatusCode();
 
@@ -53,7 +59,10 @@ public sealed class GoogleNewsClient(
             // Check for information messages (free plan limitations)
             if (root.TryGetProperty("information", out var info) && info.ToString() is { Length: > 0 })
             {
-                _logger.LogWarning("GNews information: {Info}", info);
+                if (_logger.IsEnabled(LogLevel.Warning))
+                {
+                    _logger.LogWarning("GNews information: {Info}", info);
+                }
             }
 
             var articles = root.TryGetProperty("articlesRemovedFromResponse", out var removed)
@@ -62,7 +71,12 @@ public sealed class GoogleNewsClient(
                 : "";
 
             if (!string.IsNullOrWhiteSpace(articles))
-                _logger.LogWarning("GNews articles excluded: {Articles}", articles);
+            {
+                if (_logger.IsEnabled(LogLevel.Warning))
+                {
+                    _logger.LogWarning("GNews articles excluded: {Articles}", articles);
+                }
+            }
 
             var articleList = root.TryGetProperty("articles", out var articlesProp)
                 ? articlesProp.EnumerateArray().Select(a => new GNewsArticle
@@ -79,7 +93,10 @@ public sealed class GoogleNewsClient(
 
             if (articleList.Count == 0)
             {
-                _logger.LogWarning("No results returned from GNews for query: {Query}", query);
+                if (_logger.IsEnabled(LogLevel.Warning))
+                {
+                    _logger.LogWarning("No results returned from GNews for query: {Query}", query);
+                }
                 return [];
             }
 
@@ -96,13 +113,19 @@ public sealed class GoogleNewsClient(
                 })
                 .ToList();
 
-            _logger.LogInformation("GNews search completed for query '{Query}': {Count} results", query, newsItems.Count);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("GNews search completed for query '{Query}': {Count} results", query, newsItems.Count);
+            }
 
             return newsItems;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "GNews API error for query '{Query}'", query);
+            if (_logger.IsEnabled(LogLevel.Error))
+            {
+                _logger.LogError(ex, "GNews API error for query '{Query}'", query);
+            }
             throw new InvalidOperationException($"GNews API error: {ex.Message}");
         }
     }

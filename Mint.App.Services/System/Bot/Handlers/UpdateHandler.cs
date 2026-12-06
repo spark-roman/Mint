@@ -32,7 +32,10 @@ public class UpdateHandler(
     {
         ArgumentNullException.ThrowIfNull(update);
 
-        _logger.LogInformation("Update received: {UpdateType}", update.Type);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Update received: {UpdateType}", update.Type);
+        }
 
         var updateCommand = _commandMapper.Map(update);
 

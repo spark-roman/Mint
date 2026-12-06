@@ -80,7 +80,10 @@ public sealed class PayoutExecutionHandler(
             }
         }
 
-        _logger.LogInformation("Payout execution finished. Executed {Count} payouts", executedCount);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Payout execution finished. Executed {Count} payouts", executedCount);
+        }
 
         return executedCount;
     }
@@ -126,20 +129,26 @@ public sealed class PayoutExecutionHandler(
 
             if (!completed)
             {
-                _logger.LogError(
-                    "Payout {PayoutId} is not in processing state anymore, transaction {TransactionId} is already booked",
-                    payout.Id,
-                    transactionId);
+                if (_logger.IsEnabled(LogLevel.Error))
+                {
+                    _logger.LogError(
+                        "Payout {PayoutId} is not in processing state anymore, transaction {TransactionId} is already booked",
+                        payout.Id,
+                        transactionId);
+                }
 
                 return false;
             }
 
-            _logger.LogInformation(
-                "Payout {PayoutId} completed: {Amount} to account {AccountId}, transaction {TransactionId}",
-                payout.Id,
-                payout.Amount,
-                payout.CreditAccountId,
-                transactionId);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation(
+                    "Payout {PayoutId} completed: {Amount} to account {AccountId}, transaction {TransactionId}",
+                    payout.Id,
+                    payout.Amount,
+                    payout.CreditAccountId,
+                    transactionId);
+            }
 
             scope.Complete();
 
@@ -147,9 +156,12 @@ public sealed class PayoutExecutionHandler(
         }
         catch (OperationCanceledException)
         {
-            _logger.LogWarning(
-                "Payout {PayoutId} execution was cancelled, it stays in processing",
-                payout.Id);
+            if (_logger.IsEnabled(LogLevel.Warning))
+            {
+                _logger.LogWarning(
+                    "Payout {PayoutId} execution was cancelled, it stays in processing",
+                    payout.Id);
+            }
 
             throw;
         }

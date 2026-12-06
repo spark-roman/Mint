@@ -12,7 +12,7 @@ namespace Mint.UnitTests.AppServices.System.Fixtures.Seeding;
 /// <summary>
 /// Seeder for profile command test data using EF Core entities.
 /// </summary>
-public static class ProfileCommandSeeder
+internal static class ProfileCommandSeeder
 {
     /// <summary>
     /// Seeds the database with scenarios, steps, buttons, users, accounts and stats using EF Core entities.

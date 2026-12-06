@@ -13,7 +13,7 @@ namespace Mint.UnitTests.AppServices.System.Fixtures.Seeding;
 /// <summary>
 /// Seeder for referral command test data using EF Core entities.
 /// </summary>
-public static class ReferralCommandSeeder
+internal static class ReferralCommandSeeder
 {
     /// <summary>
     /// Seeds the database with scenarios, steps, buttons, users, accounts, stats and system settings using EF Core entities.

@@ -21,7 +21,10 @@ public sealed class NewsCollectionJob(
             {
                 // Collect from GNews API
                 var googleResult = await _googleHandler.CollectAsync(ct);
-                logger.LogInformation("GNews collection: {New} new, {Duplicates} duplicates", googleResult.NewSaved, googleResult.SkippedDuplicates);
+                if (logger.IsEnabled(LogLevel.Information))
+                {
+                    logger.LogInformation("GNews collection: {New} new, {Duplicates} duplicates", googleResult.NewSaved, googleResult.SkippedDuplicates);
+                }
 
                 return googleResult.NewSaved;
             },

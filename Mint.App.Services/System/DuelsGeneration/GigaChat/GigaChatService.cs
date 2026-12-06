@@ -36,8 +36,11 @@ public class GigaChatService(
         ArgumentNullException.ThrowIfNull(systemPrompt);
         ArgumentNullException.ThrowIfNull(userPrompt);
 
-        _logger.LogInformation("GigaChat: starting duel generation, requested={Count} duels, systemPromptLength={SystemLength}, userPromptLength={UserLength}",
-            count, systemPrompt.Length, userPrompt.Length);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("GigaChat: starting duel generation, requested={Count} duels, systemPromptLength={SystemLength}, userPromptLength={UserLength}",
+                count, systemPrompt.Length, userPrompt.Length);
+        }
 
         var accessToken = await GetAccessTokenAsync(cancellationToken);
 
@@ -52,12 +55,18 @@ public class GigaChatService(
 
         using var response = await _httpClient.SendAsync(httpRequest, cancellationToken);
 
-        _logger.LogInformation("GigaChat: received response, status={StatusCode}", response.StatusCode);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("GigaChat: received response, status={StatusCode}", response.StatusCode);
+        }
 
         if (!response.IsSuccessStatusCode)
         {
             var errorBody = await response.Content.ReadAsStringAsync(cancellationToken);
-            _logger.LogError("GigaChat API error: {StatusCode} - {Error}", response.StatusCode, errorBody);
+            if (_logger.IsEnabled(LogLevel.Error))
+            {
+                _logger.LogError("GigaChat API error: {StatusCode} - {Error}", response.StatusCode, errorBody);
+            }
             throw new InvalidOperationException($"GigaChat API error: {response.StatusCode} - {errorBody}");
         }
 
@@ -66,12 +75,18 @@ public class GigaChatService(
 
         if (apiResponse?.Choices is null or { Count: 0 })
         {
-            _logger.LogWarning("GigaChat: no choices returned in response");
+            if (_logger.IsEnabled(LogLevel.Warning))
+            {
+                _logger.LogWarning("GigaChat: no choices returned in response");
+            }
             throw new InvalidOperationException("No choices returned from GigaChat");
         }
 
         var contentText = apiResponse.Choices.First().Message.Content;
-        _logger.LogInformation("GigaChat: received content length={Length}", contentText.Length);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("GigaChat: received content length={Length}", contentText.Length);
+        }
 
         // Clean Markdown code blocks and whitespace
         contentText = contentText.Trim();
@@ -87,7 +102,10 @@ public class GigaChatService(
         }
         catch (JsonException ex)
         {
-            _logger.LogError(ex, "Failed to deserialize GigaChat response as array. Content: {Content}", contentText);
+            if (_logger.IsEnabled(LogLevel.Error))
+            {
+                _logger.LogError(ex, "Failed to deserialize GigaChat response as array. Content: {Content}", contentText);
+            }
             // Not an array, try single object
             try
             {
@@ -96,18 +114,27 @@ public class GigaChatService(
             }
             catch (JsonException singleEx)
             {
-                _logger.LogError(singleEx, "Failed to deserialize GigaChat response as single object. Content: {Content}", contentText);
+                if (_logger.IsEnabled(LogLevel.Error))
+                {
+                    _logger.LogError(singleEx, "Failed to deserialize GigaChat response as single object. Content: {Content}", contentText);
+                }
                 duels = [];
             }
         }
 
         if (duels.Count == 0)
         {
-            _logger.LogWarning("GigaChat: deserialized 0 duels. Raw content: {Content}", contentText);
+            if (_logger.IsEnabled(LogLevel.Warning))
+            {
+                _logger.LogWarning("GigaChat: deserialized 0 duels. Raw content: {Content}", contentText);
+            }
             return [];
         }
 
-        _logger.LogInformation("GigaChat: successfully generated {Count} duels", duels.Count);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("GigaChat: successfully generated {Count} duels", duels.Count);
+        }
 
         return duels;
     }
@@ -134,7 +161,10 @@ public class GigaChatService(
 
         var requestJson = root.ToJsonString(new JsonSerializerOptions { WriteIndented = false });
 
-        _logger.LogDebug("GigaChat request JSON:\n{RequestJson}", requestJson);
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            _logger.LogDebug("GigaChat request JSON:\n{RequestJson}", requestJson);
+        }
 
         return requestJson;
     }

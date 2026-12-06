@@ -1,6 +1,9 @@
 using Telegram.Bot;
 using Telegram.Bot.Polling;
 
+#nullable disable warnings
+#pragma warning disable CA1812
+
 namespace Mint.Bot.Polling.Services;
 
 /// <summary>
@@ -12,7 +15,7 @@ namespace Mint.Bot.Polling.Services;
 /// <param name="botClient">Telegram bot client</param>
 /// <param name="updateHandler">Bot command handler</param>
 /// <param name="logger">Logger</param>
-public class PollingService(
+internal sealed class PollingService(
     ITelegramBotClient botClient,
     IUpdateHandler updateHandler,
     ILogger<PollingService> logger) : BackgroundService
@@ -39,3 +42,4 @@ public class PollingService(
             cancellationToken: stoppingToken);
     }
 }
+#pragma warning restore CA1812

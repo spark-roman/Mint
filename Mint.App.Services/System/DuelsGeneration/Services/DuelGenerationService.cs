@@ -216,7 +216,10 @@ public class DuelGenerationService : IDuelGenerationService, IDisposable
         DateTimeOffset expiresAt,
         CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Starting duel generation from news: count={Count}, expiresAt={ExpiresAt}", count, expiresAt);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Starting duel generation from news: count={Count}, expiresAt={ExpiresAt}", count, expiresAt);
+        }
 
         var scope = _serviceScopeFactory.CreateScope();
         var newsRepository = scope.ServiceProvider.GetRequiredService<INewsRepository>();
@@ -226,25 +229,40 @@ public class DuelGenerationService : IDuelGenerationService, IDisposable
         var activePrompt = await aiPromptRepository.GetPromptAsync(1, cancellationToken)
             ?? throw new InvalidOperationException("Default AI prompt not found");
 
-        _logger.LogInformation("Loaded prompt id={PromptId}, categories count={CategoryCount}", activePrompt.Id, activePrompt.Categories?.ToList().Count ?? 0);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Loaded prompt id={PromptId}, categories count={CategoryCount}", activePrompt.Id, activePrompt.Categories?.ToList().Count ?? 0);
+        }
 
         var categories = await categoryRepository.GetAllActiveForAIAsync(cancellationToken);
-        _logger.LogInformation("Found {Count} active categories for AI", categories.Count);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Found {Count} active categories for AI", categories.Count);
+        }
 
         var allDuels = new List<DuelCreateDto>();
 
         foreach (var category in categories)
         {
-            _logger.LogInformation("Processing category: code={CategoryCode}, name={CategoryName}", category.Code, category.Name);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("Processing category: code={CategoryCode}, name={CategoryName}", category.Code, category.Name);
+            }
 
             var runDate = _timeProvider.GetLocalNow();
             var unprocessedNews = await newsRepository.GetRecentUnprocessedAsync(count, category.Code, runDate, cancellationToken);
 
-            _logger.LogInformation("Category '{CategoryCode}': found {NewsCount} unprocessed news", category.Code, unprocessedNews.Count);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("Category '{CategoryCode}': found {NewsCount} unprocessed news", category.Code, unprocessedNews.Count);
+            }
 
             if (unprocessedNews.Count == 0)
             {
-                _logger.LogWarning("No unprocessed news found for category '{CategoryCode}', skipping", category.Code);
+                if (_logger.IsEnabled(LogLevel.Warning))
+                {
+                    _logger.LogWarning("No unprocessed news found for category '{CategoryCode}', skipping", category.Code);
+                }
                 continue;
             }
 
@@ -257,17 +275,26 @@ public class DuelGenerationService : IDuelGenerationService, IDisposable
                 categoryCode: category.Code,
                 categoryDescription: category.Description);
 
-            _logger.LogDebug("Generated user prompt for category '{CategoryCode}' (length={Length})", category.Code, userPrompt.Length);
+            if (_logger.IsEnabled(LogLevel.Debug))
+            {
+                _logger.LogDebug("Generated user prompt for category '{CategoryCode}' (length={Length})", category.Code, userPrompt.Length);
+            }
 
             var gigaChatDuels = await _gigaChatService.GenerateDuelsAsync(systemPrompt, userPrompt, count, cancellationToken);
 
-            _logger.LogInformation("GigaChat returned {DuelCount} duels for category '{CategoryCode}'", gigaChatDuels.Count, category.Code);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("GigaChat returned {DuelCount} duels for category '{CategoryCode}'", gigaChatDuels.Count, category.Code);
+            }
 
             var validationResult = _duelGenerationValidator.Validate(new Collection<DuelGenerationDto>(gigaChatDuels));
 
             if (!validationResult.IsValid)
             {
-                _logger.LogWarning("Validation failed for category '{CategoryCode}': {Message}", category.Code, validationResult.Message);
+                if (_logger.IsEnabled(LogLevel.Warning))
+                {
+                    _logger.LogWarning("Validation failed for category '{CategoryCode}': {Message}", category.Code, validationResult.Message);
+                }
                 continue;
             }
 
@@ -281,14 +308,20 @@ public class DuelGenerationService : IDuelGenerationService, IDisposable
 
             allDuels.AddRange(duelsCreateDtos);
 
-            _logger.LogInformation(
-                "Generated {Count} duels for category '{CategoryName}' from news",
-                duelsCreateDtos.Count,
-                category.Name);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation(
+                    "Generated {Count} duels for category '{CategoryName}' from news",
+                    duelsCreateDtos.Count,
+                    category.Name);
+            }
         }
 
-        _logger.LogInformation("Duel generation complete: total={TotalDuels}, processedCategories={ProcessedCategories}",
-            allDuels.Count, categories.Count);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Duel generation complete: total={TotalDuels}, processedCategories={ProcessedCategories}",
+                allDuels.Count, categories.Count);
+        }
 
         return allDuels;
     }
@@ -315,10 +348,13 @@ public class DuelGenerationService : IDuelGenerationService, IDisposable
             .Select(d => _duelMapper.Map(d, category.Id, expiresAt))
             .ToList();
 
-        _logger.LogInformation(
-            "Generated {Count} duels for category '{CategoryName}' using GigaChat",
-            duelsCreateDtos.Count,
-            category.Name);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation(
+                "Generated {Count} duels for category '{CategoryName}' using GigaChat",
+                duelsCreateDtos.Count,
+                category.Name);
+        }
 
         return duelsCreateDtos;
     }

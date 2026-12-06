@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Microsoft.EntityFrameworkCore.Query.SqlExpressions;
 using Microsoft.Extensions.Logging;
 using Mint.App.Services.System.Bot.Dto;
@@ -99,7 +100,7 @@ public sealed class BotMessageSender(ITelegramBotClient botClient, ILogger<BotMe
         }
     }
 
-    private static InlineKeyboardMarkup? BuildKeyboard(IReadOnlyCollection<ButtonDto>? buttons)
+    private static InlineKeyboardMarkup? BuildKeyboard(Collection<ButtonDto>? buttons)
     {
         if (buttons == null || buttons.Count == 0)
             return null;
@@ -144,7 +145,10 @@ public sealed class BotMessageSender(ITelegramBotClient botClient, ILogger<BotMe
         }
         catch (ApiRequestException ex)
         {
-            _logger.LogWarning(ex, "Failed to answer callback {CallbackId}", callbackId);
+            if (_logger.IsEnabled(LogLevel.Warning))
+            {
+                _logger.LogWarning(ex, "Failed to answer callback {CallbackId}", callbackId);
+            }
         }
     }
 }

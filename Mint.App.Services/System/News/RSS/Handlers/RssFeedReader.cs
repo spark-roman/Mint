@@ -22,13 +22,19 @@ public sealed class RssFeedReader(FeedReader feedReader, ILogger<RssFeedReader> 
     {
         ArgumentNullException.ThrowIfNull(url);
 
-        _logger.LogDebug("Fetching RSS feed from {Url}", url);
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            _logger.LogDebug("Fetching RSS feed from {Url}", url);
+        }
 
         var feed = await _feedReader.ReadFromUrlAsync(url.ToString(), null, cancellationToken);
 
         if (feed == null || feed.Items == null || feed.Items.Count == 0)
         {
-            _logger.LogWarning("No items found in feed from {Url}", url);
+            if (_logger.IsEnabled(LogLevel.Warning))
+            {
+                _logger.LogWarning("No items found in feed from {Url}", url);
+            }
             return [];
         }
 
@@ -57,7 +63,10 @@ public sealed class RssFeedReader(FeedReader feedReader, ILogger<RssFeedReader> 
             items.Add(newsDto);
         }
 
-        _logger.LogDebug("Parsed {Count} items from {Url}", items.Count, url);
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            _logger.LogDebug("Parsed {Count} items from {Url}", items.Count, url);
+        }
         return items;
     }
 }

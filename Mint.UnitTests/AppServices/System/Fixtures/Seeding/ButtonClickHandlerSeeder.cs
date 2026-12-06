@@ -13,7 +13,7 @@ namespace Mint.UnitTests.AppServices.System.Fixtures.Seeding;
 /// <summary>
 /// Seeder for button click handler test data.
 /// </summary>
-public static class ButtonClickHandlerSeeder
+internal static class ButtonClickHandlerSeeder
 {
     /// <summary>
     /// Seeds the database with test data for button click handler tests.

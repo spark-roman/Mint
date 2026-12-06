@@ -22,11 +22,17 @@ public sealed class SystemSettingHandler(
 
         if (_cache.TryGetValue(cacheKey, out SystemSettingDto? cached))
         {
-            _logger.LogDebug("Cache hit for setting: {Key}", key);
+            if (_logger.IsEnabled(LogLevel.Debug))
+            {
+                _logger.LogDebug("Cache hit for setting: {Key}", key);
+            }
             return cached;
         }
 
-        _logger.LogDebug("Cache miss for setting: {Key}", key);
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            _logger.LogDebug("Cache miss for setting: {Key}", key);
+        }
 
         var dto = await _repository.GetByKeyAsync(key, ct);
         if (dto == null)
@@ -44,7 +50,10 @@ public sealed class SystemSettingHandler(
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to set cache for setting: {Key}", key);
+            if (_logger.IsEnabled(LogLevel.Error))
+            {
+                _logger.LogError(ex, "Failed to set cache for setting: {Key}", key);
+            }
         }
 #pragma warning restore CA1031 // Do not catch general exception types
 
@@ -56,11 +65,17 @@ public sealed class SystemSettingHandler(
     {
         if (_cache.TryGetValue(SystemSettingCacheKeys.All, out List<SystemSettingDto>? cached))
         {
-            _logger.LogDebug("Cache hit for all settings");
+            if (_logger.IsEnabled(LogLevel.Debug))
+            {
+                _logger.LogDebug("Cache hit for all settings");
+            }
             return cached!;
         }
 
-        _logger.LogDebug("Cache miss for all settings");
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            _logger.LogDebug("Cache miss for all settings");
+        }
 
         var dtos = await _repository.GetAllAsync(ct);
 
@@ -89,7 +104,10 @@ public sealed class SystemSettingHandler(
         var setting = await GetByKeyAsync(key, ct);
         if (setting == null || !decimal.TryParse(setting.Value, out var result))
         {
-            _logger.LogWarning("Setting {Key} not found or invalid decimal, using default: {Default}", key, defaultValue);
+            if (_logger.IsEnabled(LogLevel.Warning))
+            {
+                _logger.LogWarning("Setting {Key} not found or invalid decimal, using default: {Default}", key, defaultValue);
+            }
             return defaultValue;
         }
 
@@ -102,7 +120,10 @@ public sealed class SystemSettingHandler(
         var setting = await GetByKeyAsync(key, ct);
         if (setting == null || !int.TryParse(setting.Value, out var result))
         {
-            _logger.LogWarning("Setting {Key} not found or invalid int, using default: {Default}", key, defaultValue);
+            if (_logger.IsEnabled(LogLevel.Warning))
+            {
+                _logger.LogWarning("Setting {Key} not found or invalid int, using default: {Default}", key, defaultValue);
+            }
             return defaultValue;
         }
 
@@ -111,7 +132,10 @@ public sealed class SystemSettingHandler(
 
     private void ClearCache()
     {
-        _logger.LogInformation("Clearing system settings cache");
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Clearing system settings cache");
+        }
         _cache.Remove(SystemSettingCacheKeys.All);
     }
 }

@@ -52,13 +52,19 @@ public sealed class ReferralCommandHandler(
     {
         ArgumentNullException.ThrowIfNull(tgUser);
 
-        _logger.LogDebug("Handling referral command for user {UserId}", tgUser.Id);
+        if (_logger.IsEnabled(LogLevel.Debug))
+        {
+            _logger.LogDebug("Handling referral command for user {UserId}", tgUser.Id);
+        }
 
         var scenario = await _scenarioRepository.GetScenarioByNameAsync(ScenarioConstants.Referral, cancellationToken);
 
         if (scenario == null)
         {
-            _logger.LogError("Referral scenario not found");
+            if (_logger.IsEnabled(LogLevel.Error))
+            {
+                _logger.LogError("Referral scenario not found");
+            }
 
             return new CommandResult
             {
@@ -72,7 +78,10 @@ public sealed class ReferralCommandHandler(
 
         if (step == null)
         {
-            _logger.LogError("First step for referral scenario not found");
+            if (_logger.IsEnabled(LogLevel.Error))
+            {
+                _logger.LogError("First step for referral scenario not found");
+            }
 
             return new CommandResult
             {
@@ -86,7 +95,10 @@ public sealed class ReferralCommandHandler(
 
         if (user == null)
         {
-            _logger.LogWarning("User {UserId} not found in database", tgUser.Id);
+            if (_logger.IsEnabled(LogLevel.Warning))
+            {
+                _logger.LogWarning("User {UserId} not found in database", tgUser.Id);
+            }
 
             return new CommandResult
             {
@@ -104,7 +116,10 @@ public sealed class ReferralCommandHandler(
             5000m,
             cancellationToken);
 
-        _logger.LogInformation("TelegramOptions: {Options}, Value:{Value}", _botConfiguration, _botConfiguration.BotUsername);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("TelegramOptions: {Options}, Value:{Value}", _botConfiguration, _botConfiguration.BotUsername);
+        }
 
         var referralData = new ReferralDataDto
         {

@@ -6,7 +6,7 @@ namespace Mint.Bot.Infrastructure;
 /// <summary>
 /// Migrations extension methods.
 /// </summary>
-public static class MigrationsExtensions
+internal static class MigrationsExtensions
 {
     /// <summary>
     /// Apply database migrations

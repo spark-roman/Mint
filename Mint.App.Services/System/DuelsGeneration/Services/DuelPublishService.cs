@@ -16,14 +16,20 @@ public sealed class DuelPublishService(
     /// <inheritdoc />
     public async Task<int> ProcessPlannedDuelsAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Starting publishing duels at {Time}", DateTimeOffset.UtcNow);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Starting publishing duels at {Time}", DateTimeOffset.UtcNow);
+        }
 
         var settledCount = await _duelGenerationHandler.PublishDuelsAsync(cancellationToken);
 
-        _logger.LogInformation(
-            "Published {Count} duels at {Time}",
-            settledCount,
-            DateTimeOffset.UtcNow);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation(
+                "Published {Count} duels at {Time}",
+                settledCount,
+                DateTimeOffset.UtcNow);
+        }
 
         return settledCount;
     }

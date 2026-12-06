@@ -48,5 +48,7 @@ public static class DatabaseExtensions
         services.RegisterSettingRepositories();
         services.RegisterPayoutMappers();
         services.RegisterPayoutRepositories();
+        services.RegisterTournamentMappers();
+        services.RegisterTournamentRepositories();
     }
 }

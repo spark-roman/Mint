@@ -12,6 +12,7 @@ using Mint.Database.Entities.System.Settings;
 using Mint.Database.Entities.UserInteractive.Bonuses;
 using Mint.Database.Entities.UserInteractive.Duels;
 using Mint.Database.Entities.UserInteractive.Stats;
+using Mint.Database.Entities.UserInteractive.Tournaments;
 using Mint.Database.Entities.UserInteractive.UserCategories;
 using Mint.Database.Entities.UserInteractive.Votes;
 using Mint.Database.Entities.Users;
@@ -104,6 +105,26 @@ public class MintDbContext : DbContext
     /// Buttons
     /// </summary>
     public DbSet<ButtonEntity> Buttons { get; set; }
+
+    /// <summary>
+    /// Tournaments
+    /// </summary>
+    public DbSet<TournamentEntity> Tournaments { get; set; }
+
+    /// <summary>
+    /// Tournament setting templates
+    /// </summary>
+    public DbSet<TournamentSettingEntity> TournamentSettings { get; set; }
+
+    /// <summary>
+    /// Tournament setting number values
+    /// </summary>
+    public DbSet<TournamentSettingNumberValueEntity> TournamentSettingNumberValues { get; set; }
+
+    /// <summary>
+    /// Tournament setting date values
+    /// </summary>
+    public DbSet<TournamentSettingDateValueEntity> TournamentSettingDateValues { get; set; }
 
     /// <summary>
     /// User sessions
@@ -431,6 +452,78 @@ public class MintDbContext : DbContext
 
             entity.Property(e => e.Code)
                 .IsRequired();
+        });
+
+        modelBuilder.Entity<TournamentEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Name)
+                .IsRequired()
+                .HasMaxLength(200);
+
+            entity.Property(e => e.Description)
+                .HasMaxLength(2000);
+
+            entity.Property(e => e.Status)
+                .IsRequired();
+
+            entity.Property(e => e.StartedAt)
+                .IsRequired();
+
+            entity.Property(e => e.EndedAt);
+        });
+
+        modelBuilder.Entity<TournamentSettingEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.Name)
+                .IsRequired()
+                .HasMaxLength(100);
+
+            entity.Property(e => e.Description)
+                .HasMaxLength(500);
+
+            entity.Property(e => e.Type)
+                .IsRequired();
+        });
+
+        modelBuilder.Entity<TournamentSettingNumberValueEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.NumberValue)
+                .IsRequired()
+                .HasPrecision(18, 4);
+
+            entity.HasOne(e => e.Tournament)
+                .WithMany()
+                .HasForeignKey(e => e.TournamentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Setting)
+                .WithMany()
+                .HasForeignKey(e => e.SettingId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<TournamentSettingDateValueEntity>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.Property(e => e.DateValue)
+                .IsRequired();
+
+            entity.HasOne(e => e.Tournament)
+                .WithMany()
+                .HasForeignKey(e => e.TournamentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Setting)
+                .WithMany()
+                .HasForeignKey(e => e.SettingId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
 
         modelBuilder.Entity<PayoutEntity>(entity =>

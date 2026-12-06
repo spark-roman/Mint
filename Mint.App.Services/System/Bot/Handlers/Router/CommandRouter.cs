@@ -26,7 +26,10 @@ public sealed class CommandRouter(
         ArgumentNullException.ThrowIfNull(updateCommand);
 
         var commandType = DetermineCommandType(updateCommand);
-        _logger.LogInformation("Routing command type: {CommandType} for user {UserId}", commandType, updateCommand.User?.Id);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Routing command type: {CommandType} for user {UserId}", commandType, updateCommand.User?.Id);
+        }
 
         var commandHandler = _handlerFactory.Create(commandType);
 
@@ -36,7 +39,10 @@ public sealed class CommandRouter(
 
             var result = await commandHandler.HandleAsync(updateCommand.User!, inputData, cancellationToken);
 
-            _logger.LogInformation("Command handled: {CommandType}, IsFinal: {IsFinal}", commandType, result.IsFinal);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("Command handled: {CommandType}, IsFinal: {IsFinal}", commandType, result.IsFinal);
+            }
 
             return result;
         }
@@ -49,7 +55,10 @@ public sealed class CommandRouter(
 
             var result = await buttonHandler.HandleAsync(updateCommand.User!.Id, inputData, updateCommand, cancellationToken);
 
-            _logger.LogInformation("Button handled: {CommandType}, IsFinal: {IsFinal}", commandType, result.IsFinal);
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("Button handled: {CommandType}, IsFinal: {IsFinal}", commandType, result.IsFinal);
+            }
 
             return result;
         }
@@ -60,69 +69,75 @@ public sealed class CommandRouter(
     /// <summary>
     /// Determines the command type based on the incoming update.
     /// </summary>
-private TgCommandType DetermineCommandType(UpdateCommandDto updateCommand)
-{
-    // === Обработка Callback-запросов ===
-    if (!string.IsNullOrEmpty(updateCommand.CallbackData))
+    private TgCommandType DetermineCommandType(UpdateCommandDto updateCommand)
     {
-        _logger.LogInformation("Callback: {CallbackData}", updateCommand.CallbackData);
-
-        return updateCommand.CallbackData switch
+        // === Обработка Callback-запросов ===
+        if (!string.IsNullOrEmpty(updateCommand.CallbackData))
         {
-            ActionConstants.MainMenu => TgCommandType.MainMenu,
-            ActionConstants.Profile => TgCommandType.Profile,
-            ActionConstants.Duels => TgCommandType.Duels,
-            ActionConstants.Referral => TgCommandType.Referral,
-            ActionConstants.BackToProfile => TgCommandType.BackToProfile,
-            
-            ActionConstants.ClaimBonus => TgCommandType.ClaimBonus,
-            ActionConstants.BonusUnavailable => TgCommandType.BonusUnavailable,
-            
-            ActionConstants.Leaderboard => TgCommandType.Leaderboard,
-            ActionConstants.Help => TgCommandType.Help,
-            ActionConstants.DuelHistory => TgCommandType.DuelHistory,
-            
-            var action when action.StartsWith(ActionConstants.CategoryPrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.CategorySelection,
-            var action when action.StartsWith(ActionConstants.VotePrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.Vote,
-            var action when action.StartsWith(ActionConstants.BetPrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.BetPlacement,
-            var action when action.StartsWith(ActionConstants.CancelPrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.Cancel,
-            var action when action.StartsWith(ActionConstants.SharePrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.Share,
-            
-            _ => TgCommandType.CallbackNavigation
-        };
-    }
-
-    if (!string.IsNullOrEmpty(updateCommand.CommandText))
-    {
-        _logger.LogInformation("CommandText: {CommandText}", updateCommand.CommandText);
-
-        var command = updateCommand.CommandText.Split(' ')[0];
-
-        if (command.StartsWith('/'))
-        {
-            return command.ToUpperInvariant() switch
+            if (_logger.IsEnabled(LogLevel.Information))
             {
-                "/START" => TgCommandType.Start,
-                "/HELP" => TgCommandType.Help,
-                "/PROFILE" => TgCommandType.Profile,
-                "/DUELS" => TgCommandType.Duels,
-                "/REFERRAL" => TgCommandType.Referral,
-                "/LEADERBOARD" => TgCommandType.Leaderboard,
-                "/ADMIN" => TgCommandType.Admin,
-                _ => TgCommandType.None
+                _logger.LogInformation("Callback: {CallbackData}", updateCommand.CallbackData);
+            }
+
+            return updateCommand.CallbackData switch
+            {
+                ActionConstants.MainMenu => TgCommandType.MainMenu,
+                ActionConstants.Profile => TgCommandType.Profile,
+                ActionConstants.Duels => TgCommandType.Duels,
+                ActionConstants.Referral => TgCommandType.Referral,
+                ActionConstants.BackToProfile => TgCommandType.BackToProfile,
+                
+                ActionConstants.ClaimBonus => TgCommandType.ClaimBonus,
+                ActionConstants.BonusUnavailable => TgCommandType.BonusUnavailable,
+                
+                ActionConstants.Leaderboard => TgCommandType.Leaderboard,
+                ActionConstants.Help => TgCommandType.Help,
+                ActionConstants.DuelHistory => TgCommandType.DuelHistory,
+                
+                var action when action.StartsWith(ActionConstants.CategoryPrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.CategorySelection,
+                var action when action.StartsWith(ActionConstants.VotePrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.Vote,
+                var action when action.StartsWith(ActionConstants.BetPrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.BetPlacement,
+                var action when action.StartsWith(ActionConstants.CancelPrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.Cancel,
+                var action when action.StartsWith(ActionConstants.SharePrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.Share,
+                
+                _ => TgCommandType.CallbackNavigation
             };
         }
 
-        if (decimal.TryParse(command, out _))
+        if (!string.IsNullOrEmpty(updateCommand.CommandText))
         {
-            return TgCommandType.NumberInput;
+            if (_logger.IsEnabled(LogLevel.Information))
+            {
+                _logger.LogInformation("CommandText: {CommandText}", updateCommand.CommandText);
+            }
+
+            var command = updateCommand.CommandText.Split(' ')[0];
+
+            if (command.StartsWith('/'))
+            {
+                return command.ToUpperInvariant() switch
+                {
+                    "/START" => TgCommandType.Start,
+                    "/HELP" => TgCommandType.Help,
+                    "/PROFILE" => TgCommandType.Profile,
+                    "/DUELS" => TgCommandType.Duels,
+                    "/REFERRAL" => TgCommandType.Referral,
+                    "/LEADERBOARD" => TgCommandType.Leaderboard,
+                    "/ADMIN" => TgCommandType.Admin,
+                    _ => TgCommandType.None
+                };
+            }
+
+            if (decimal.TryParse(command, out _))
+            {
+                return TgCommandType.NumberInput;
+            }
+
+            return TgCommandType.TextInput;
         }
 
-        return TgCommandType.TextInput;
+        return TgCommandType.None;
     }
-
-    return TgCommandType.None;
-}
 
     /// <summary>
     /// Extracts input data from the update.

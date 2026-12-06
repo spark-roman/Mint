@@ -25,7 +25,10 @@ public sealed class RssNewsCollectionHandler(
     /// <inheritdoc/>
     public async Task<NewsCollectionResult> CollectAsync(CancellationToken cancellationToken)
     {
-        _logger.LogInformation("Starting news collection from RSS sources");
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Starting news collection from RSS sources");
+        }
 
         var result = new NewsCollectionResult
         {
@@ -37,7 +40,10 @@ public sealed class RssNewsCollectionHandler(
         };
 
         var sources = await _rssSourceRepository.GetActiveSourcesAsync(cancellationToken);
-        _logger.LogInformation("Found {Count} active RSS sources", sources.Count);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Found {Count} active RSS sources", sources.Count);
+        }
 
         foreach (var source in sources)
         {
@@ -51,12 +57,15 @@ public sealed class RssNewsCollectionHandler(
             }
         }
 
-        _logger.LogInformation(
-            "RSS collection completed. Total: {Total}, New: {New}, Duplicates: {Duplicates}, Failed: {Failed}",
-            result.TotalFetched,
-            result.NewSaved,
-            result.SkippedDuplicates,
-            result.FailedSources);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation(
+                "RSS collection completed. Total: {Total}, New: {New}, Duplicates: {Duplicates}, Failed: {Failed}",
+                result.TotalFetched,
+                result.NewSaved,
+                result.SkippedDuplicates,
+                result.FailedSources);
+        }
 
         return result;
     }
@@ -88,12 +97,15 @@ public sealed class RssNewsCollectionHandler(
                 result.NewSaved = newItems.Count;
             }
 
-            _logger.LogDebug(
-                "Source '{SourceName}': Fetched {Fetched}, New {New}, Duplicates {Duplicates}",
-                source.Name,
-                result.TotalFetched,
-                result.NewSaved,
-                result.SkippedDuplicates);
+            if (_logger.IsEnabled(LogLevel.Debug))
+            {
+                _logger.LogDebug(
+                    "Source '{SourceName}': Fetched {Fetched}, New {New}, Duplicates {Duplicates}",
+                    source.Name,
+                    result.TotalFetched,
+                    result.NewSaved,
+                    result.SkippedDuplicates);
+            }
         }
         catch (Exception ex) when (ex is not InvalidOperationException)
         {

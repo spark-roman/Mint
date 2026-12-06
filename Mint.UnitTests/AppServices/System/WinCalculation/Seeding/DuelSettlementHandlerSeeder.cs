@@ -19,7 +19,7 @@ namespace Mint.UnitTests.AppServices.System.WinCalculation.Seeding;
 /// <summary>
 /// Seeder for duel settlement handler test data.
 /// </summary>
-public static class DuelSettlementHandlerSeeder
+internal static class DuelSettlementHandlerSeeder
 {
     /// <summary>
     /// Seeds the database with test data for duel settlement handler tests.

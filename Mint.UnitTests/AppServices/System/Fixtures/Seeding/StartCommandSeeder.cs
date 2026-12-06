@@ -11,7 +11,7 @@ namespace Mint.UnitTests.AppServices.System.Fixtures.Seeding;
 /// <summary>
 /// Seeder for start command test data using EF Core entities.
 /// </summary>
-public static class StartCommandSeeder
+internal static class StartCommandSeeder
 {
     /// <summary>
     /// Seeds the database with scenarios, steps, buttons and test users using EF Core entities.

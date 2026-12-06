@@ -37,7 +37,10 @@ public sealed class StartCommandHandler(
         var userCreateDto = _userCreateDtoMapper.Map(tgUser);
         await _profileHandler.InitializeUserAsync(userCreateDto, cancellationToken);
 
-        _logger.LogInformation("Start command with input: {InputData}", inputData);
+        if (_logger.IsEnabled(LogLevel.Information))
+        {
+            _logger.LogInformation("Start command with input: {InputData}", inputData);
+        }
         if (!string.IsNullOrEmpty(inputData) && inputData.StartsWith("/start", StringComparison.InvariantCultureIgnoreCase))
         {
             var parts = inputData.Split(' ', StringSplitOptions.RemoveEmptyEntries);
@@ -45,7 +48,10 @@ public sealed class StartCommandHandler(
             {
                 string? referralCode = parts[1];
 
-                _logger.LogInformation("Referral code extracted: {ReferralCode}", referralCode);
+                if (_logger.IsEnabled(LogLevel.Information))
+                {
+                    _logger.LogInformation("Referral code extracted: {ReferralCode}", referralCode);
+                }
 
                 if (!string.IsNullOrEmpty(referralCode))
                 {
