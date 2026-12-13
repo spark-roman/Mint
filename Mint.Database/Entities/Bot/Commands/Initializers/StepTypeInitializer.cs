@@ -266,7 +266,7 @@ public sealed class BotInitializer
                 👤 **Ваши очки:** {{user_points}} / {{winning_points}}
                 📈 Прогресс: {{progress_percent}}%
 
-                🏆 **Топ пользователей:**
+                🏆 **Топ {{winner_places}}:**
                 {{tournament_top}}
 
                 ⏱ До завершения: {{time_left}}

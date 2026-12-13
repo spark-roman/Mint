@@ -106,7 +106,7 @@ public sealed class TournamentCommandHandler(
             ? endDate.Value.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture)
             : "Не указана";
 
-        var topUsers = await GetTopUsersAsync(cancellationToken);
+        var topUsers = await GetTopUsersAsync(winnerPlaces, cancellationToken);
 
         var tournamentData = new TournamentCommandDto
         {
@@ -138,9 +138,9 @@ public sealed class TournamentCommandHandler(
         };
     }
 
-    private async Task<List<LeaderboardEntryDto>> GetTopUsersAsync(CancellationToken cancellationToken)
+    private async Task<List<LeaderboardEntryDto>> GetTopUsersAsync(int top, CancellationToken cancellationToken)
     {
-        var topStats = await _statsRepository.GetTopStatsByUserIdAsync(10, cancellationToken);
+        var topStats = await _statsRepository.GetTopStatsByUserIdAsync(top, cancellationToken);
 
         if (topStats.Count == 0)
         {
