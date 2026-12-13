@@ -214,6 +214,38 @@ public class TournamentCommandHandlerTests : IClassFixture<TournamentCommandHand
 
     #endregion
 
+    #region HandleAsync - Top Users Count Uses WinnerPlaces Setting
+
+    /// <summary>
+    /// Verifies that top users count is taken from tournament WinnerPlaces setting (10),
+    /// not from a hardcoded value.
+    /// </summary>
+    [Fact]
+    public async Task HandleAsync_TopUsersCount_UsesWinnerPlacesSetting()
+    {
+        // Arrange
+        _currentScope = _fixture.CreateScope();
+        var handler = _currentScope.ServiceProvider.GetRequiredService<TournamentCommandHandler>();
+        var scenarioRepository = _currentScope.ServiceProvider.GetRequiredService<IScenarioRepository>();
+
+        var user = TournamentCommandHandlerFixture.CreateTelegramUserFromDb(_currentScope, externalUserId: 1001);
+
+        var scenario = await scenarioRepository.GetScenarioByNameAsync("tournaments", CancellationToken.None);
+        Assert.NotNull(scenario);
+        var step = await scenarioRepository.GetFirstStepByScenarioIdAsync(scenario.Id, CancellationToken.None);
+
+        // Act
+        var result = await handler.HandleAsync(user, "tournaments", CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(result);
+
+        // WinnerPlaces is 10 in seed data, so message should contain "Топ 10:"
+        Assert.Contains("Топ 10:", result.Message);
+    }
+
+    #endregion
+
     private bool _disposed;
 
     /// <inheritdoc />
