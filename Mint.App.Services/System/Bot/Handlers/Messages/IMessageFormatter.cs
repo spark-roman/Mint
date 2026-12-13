@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Mint.App.Services.System.Bot.Handlers.Commands.Dto;
 using Mint.App.Services.UserInteractive.Duels.Dto;
 using Mint.App.Services.UserInteractive.Profiles.Dto;
 using Mint.App.Services.UserInteractive.Referral.Dto;
@@ -82,4 +83,13 @@ public interface IMessageFormatter
     /// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
     /// <returns>Formatted message string with duel history entries.</returns>
     Task<string> FormatDuelHistoryAsync(string messageTemplate, IReadOnlyList<DuelHistoryDto> history, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Formats a message template with tournament data.
+    /// </summary>
+    /// <param name="messageTemplate">Message template containing placeholders to be replaced.</param>
+    /// <param name="tournamentData">Tournament data containing tournament details and user progress.</param>
+    /// <param name="cancellationToken">Cancellation token to cancel the operation.</param>
+    /// <returns>Formatted message string with tournament information and user progress.</returns>
+    Task<string> FormatTournamentAsync(string messageTemplate, TournamentCommandDto tournamentData, CancellationToken cancellationToken);
 }

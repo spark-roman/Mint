@@ -58,11 +58,12 @@ public class StartCommandHandlerTests : IClassFixture<StartCommandHandlerFixture
         Assert.NotNull(result);
         Assert.NotNull(result.Message);
         Assert.NotNull(result.Keyboard);
-        Assert.Equal(4, result.Keyboard.Count);
+        Assert.Equal(5, result.Keyboard.Count);
         Assert.Equal("📊 Дуэли дня", result.Keyboard[0].Caption);
-        Assert.Equal("👤 Мой профиль", result.Keyboard[1].Caption);
-        Assert.Equal("👥 Пригласить", result.Keyboard[2].Caption);
-        Assert.Equal("🆘 Помощь", result.Keyboard[3].Caption);
+        Assert.Equal("🏆 Турниры", result.Keyboard[1].Caption);
+        Assert.Equal("👤 Мой профиль", result.Keyboard[2].Caption);
+        Assert.Equal("👥 Пригласить", result.Keyboard[3].Caption);
+        Assert.Equal("🆘 Помощь", result.Keyboard[4].Caption);
         Assert.False(result.IsFinal);
         Assert.True(result.IsNewMessage);
 
@@ -230,11 +231,12 @@ public class StartCommandHandlerTests : IClassFixture<StartCommandHandlerFixture
 
         // Assert
         Assert.NotNull(result.Keyboard);
-        Assert.Equal(4, result.Keyboard.Count);
+        Assert.Equal(5, result.Keyboard.Count);
         Assert.Equal("📊 Дуэли дня", result.Keyboard[0].Caption);
-        Assert.Equal("👤 Мой профиль", result.Keyboard[1].Caption);
-        Assert.Equal("👥 Пригласить", result.Keyboard[2].Caption);
-        Assert.Equal("🆘 Помощь", result.Keyboard[3].Caption);
+        Assert.Equal("🏆 Турниры", result.Keyboard[1].Caption);
+        Assert.Equal("👤 Мой профиль", result.Keyboard[2].Caption);
+        Assert.Equal("👥 Пригласить", result.Keyboard[3].Caption);
+        Assert.Equal("🆘 Помощь", result.Keyboard[4].Caption);
     }
 
     #endregion

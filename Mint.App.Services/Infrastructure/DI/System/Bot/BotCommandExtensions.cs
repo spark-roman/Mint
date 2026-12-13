@@ -34,6 +34,7 @@ public static class BotCommandExtensions
         services.AddKeyedScoped<ICommandHandler, HelpCommandHandler>(TgCommandType.Help);
         services.AddKeyedScoped<ICommandHandler, NumberInputCommandHandler>(TgCommandType.NumberInput);
         services.AddKeyedScoped<ICommandHandler, ReferralCommandHandler>(TgCommandType.Referral);
+        services.AddKeyedScoped<ICommandHandler, TournamentCommandHandler>(TgCommandType.Tournaments);
 
         services.AddKeyedScoped<IButtonHandler, NavigationButtonHandler>(TgCommandType.MainMenu);
         services.AddKeyedScoped<IButtonHandler, NavigationButtonHandler>(TgCommandType.Profile);

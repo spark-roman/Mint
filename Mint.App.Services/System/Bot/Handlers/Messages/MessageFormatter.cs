@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
+using Mint.App.Services.System.Bot.Handlers.Commands.Dto;
 using Mint.App.Services.UserInteractive.Duels.Dto;
 using Mint.App.Services.UserInteractive.Profiles.Dto;
 using Mint.App.Services.UserInteractive.Referral.Dto;
@@ -277,5 +278,32 @@ public sealed class MessageFormatter(TimeProvider timeProvider) : IMessageFormat
     {
         var sign = netTotal >= 0 ? "+" : "";
         return $"{sign}{netTotal:N0} 🪙";
+    }
+
+    /// <inheritdoc />
+    public Task<string> FormatTournamentAsync(
+        string messageTemplate,
+        TournamentCommandDto tournamentData,
+        CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(tournamentData);
+
+        var replacements = new Dictionary<string, string>
+        {
+            ["{{tournament_name}}"] = tournamentData.TournamentName,
+            ["{{tournament_description}}"] = tournamentData.TournamentDescription,
+            ["{{winning_points}}"] = tournamentData.WinningPoints.ToString("N0", CultureInfo.InvariantCulture),
+            ["{{winner_places}}"] = tournamentData.WinnerPlaces.ToString(CultureInfo.InvariantCulture),
+            ["{{end_date}}"] = tournamentData.EndDateText,
+            ["{{user_points}}"] = tournamentData.UserPoints.ToString("N0", CultureInfo.InvariantCulture),
+            ["{{progress_percent}}"] = tournamentData.ProgressPercent.ToString(CultureInfo.InvariantCulture),
+            ["{{time_left}}"] = tournamentData.TimeLeftText
+        };
+
+        var formattedMessage = replacements.Aggregate(
+            messageTemplate,
+            (current, kvp) => current.Replace(kvp.Key, kvp.Value, StringComparison.InvariantCultureIgnoreCase));
+
+        return Task.FromResult(formattedMessage);
     }
 }

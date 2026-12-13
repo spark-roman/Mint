@@ -14,6 +14,9 @@ public static class ActionConstants
     /// <summary>Action for navigating to the duels list.</summary>
     public const string Duels = "duels";
 
+    /// <summary>Action for navigating to the tournaments.</summary>
+    public const string Tournaments = "tournaments";
+
     /// <summary>Action for navigating to the referral program.</summary>
     public const string Referral = "referral";
 

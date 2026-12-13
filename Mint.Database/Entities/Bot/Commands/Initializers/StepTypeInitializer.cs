@@ -21,6 +21,7 @@ public sealed class BotInitializer
         new ScenarioEntity { Id = 1, Name = "start", IsActive = true },
         new ScenarioEntity { Id = 2, Name = "profile", IsActive = true },
         new ScenarioEntity { Id = 3, Name = "duels", IsActive = true },
+        new ScenarioEntity { Id = 7, Name = "tournaments", IsActive = true },
         new ScenarioEntity { Id = 4, Name = "referral", IsActive = true },
         new ScenarioEntity { Id = 5, Name = "leaderboard", IsActive = true },
         new ScenarioEntity { Id = 6, Name = "help", IsActive = true }
@@ -244,6 +245,30 @@ public sealed class BotInitializer
                 💵 Итого: {{net_total}}
                 """,
             IsFinal = false
+        },
+        new StepEntity
+        {
+            Id = 12,
+            ScenarioId = 7,
+            OrderNum = 1,
+            StepTypeId = 4,
+            Message = """
+                🏆 **ТЕКУЩИЙ ТУРНИР**
+                ━━━━━━━━━━━━━━━━━━━━━━━
+                📌 **{{tournament_name}}**
+                {{tournament_description}}
+
+                📊 **Условия завершения:**
+                ├ 🎯 Очки: {{winning_points}}
+                ├ 🏅 Места: {{winner_places}}
+                └ 📅 Дата: {{end_date}}
+
+                👤 **Ваши очки:** {{user_points}} / {{winning_points}}
+                📈 Прогресс: {{progress_percent}}%
+
+                ⏱ До завершения: {{time_left}}
+                """,
+            IsFinal = false
         }
     ];
 
@@ -251,9 +276,10 @@ public sealed class BotInitializer
     [
         // ========== start (ParentStepId = 1) ==========
         new ButtonEntity { Id = 1, ParentStepId = 1, OrderNum = 1, Caption = "📊 Дуэли дня", Action = "duels" },
-        new ButtonEntity { Id = 2, ParentStepId = 1, OrderNum = 2, Caption = "👤 Мой профиль", Action = "profile" },
-        new ButtonEntity { Id = 3, ParentStepId = 1, OrderNum = 3, Caption = "👥 Пригласить", Action = "referral" },
-        new ButtonEntity { Id = 11, ParentStepId = 1, OrderNum = 4, Caption = "🆘 Помощь", Action = "help" },
+        new ButtonEntity { Id = 16, ParentStepId = 1, OrderNum = 2, Caption = "🏆 Турниры", Action = "tournaments" },
+        new ButtonEntity { Id = 2, ParentStepId = 1, OrderNum = 3, Caption = "👤 Мой профиль", Action = "profile" },
+        new ButtonEntity { Id = 3, ParentStepId = 1, OrderNum = 4, Caption = "👥 Пригласить", Action = "referral" },
+        new ButtonEntity { Id = 11, ParentStepId = 1, OrderNum = 5, Caption = "🆘 Помощь", Action = "help" },
 
         // ========== profile (ParentStepId = 2) ==========
         new ButtonEntity { Id = 4, ParentStepId = 2, OrderNum = 1, Caption = "🎁 Забрать бонус", Action = "claim_bonus" },
@@ -282,7 +308,10 @@ public sealed class BotInitializer
 
         new ButtonEntity { Id = 10, ParentStepId = 8, OrderNum = 1, Caption = "🔙 К дуэлям", Action = "duels" },
 
-        new ButtonEntity { Id = 15, ParentStepId = 11, OrderNum = 1, Caption = "🔙 Вернуться в профиль", Action = "profile" }
+        new ButtonEntity { Id = 15, ParentStepId = 11, OrderNum = 1, Caption = "🔙 Вернуться в профиль", Action = "profile" },
+
+        // ========== tournaments (ParentStepId = 12) ==========
+        new ButtonEntity { Id = 17, ParentStepId = 12, OrderNum = 1, Caption = "🔙 Назад в меню", Action = "main_menu" }
     ];
 
     /// <summary>
