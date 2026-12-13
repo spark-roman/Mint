@@ -93,6 +93,7 @@ public sealed class CommandRouter(
                 ActionConstants.Leaderboard => TgCommandType.Leaderboard,
                 ActionConstants.Help => TgCommandType.Help,
                 ActionConstants.DuelHistory => TgCommandType.DuelHistory,
+                ActionConstants.Tournaments => TgCommandType.Tournaments,
                 
                 var action when action.StartsWith(ActionConstants.CategoryPrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.CategorySelection,
                 var action when action.StartsWith(ActionConstants.VotePrefix, StringComparison.InvariantCultureIgnoreCase) => TgCommandType.Vote,
@@ -121,6 +122,7 @@ public sealed class CommandRouter(
                     "/HELP" => TgCommandType.Help,
                     "/PROFILE" => TgCommandType.Profile,
                     "/DUELS" => TgCommandType.Duels,
+                    "/TOURNAMENTS" => TgCommandType.Tournaments,
                     "/REFERRAL" => TgCommandType.Referral,
                     "/LEADERBOARD" => TgCommandType.Leaderboard,
                     "/ADMIN" => TgCommandType.Admin,

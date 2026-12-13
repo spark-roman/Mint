@@ -35,6 +35,11 @@ public enum TgCommandType
     Duels = 11,
 
     /// <summary>
+    /// Tournaments command - shows current tournament with conditions and user points.
+    /// </summary>
+    Tournaments = 16,
+
+    /// <summary>
     /// Referral command - shows referral program and link.
     /// </summary>
     Referral = 12,

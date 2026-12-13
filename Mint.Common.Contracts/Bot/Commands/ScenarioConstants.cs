@@ -14,6 +14,9 @@ public static class ScenarioConstants
     /// <summary>Represents the duels scenario.</summary>
     public const string Duels = "duels";
 
+    /// <summary>Represents the tournaments scenario.</summary>
+    public const string Tournaments = "tournaments";
+
     /// <summary>Represents the referral program scenario.</summary>
     public const string Referral = "referral";
 

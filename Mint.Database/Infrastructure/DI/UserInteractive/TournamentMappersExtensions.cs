@@ -17,8 +17,8 @@ public static class TournamentMappersExtensions
     /// <param name="services">Service collection</param>
     public static void RegisterTournamentMappers(this IServiceCollection services)
     {
-        services.AddSingleton<IDbTournamentWithSettingsMapper, DbTournamentWithSettingsMapper>();
         services.AddSingleton<IDbEntityMapper<TournamentSettingNumberValueEntity, TournamentSettingNumberValueDto>, DbTournamentSettingNumberValueMapper>();
         services.AddSingleton<IDbEntityMapper<TournamentSettingDateValueEntity, TournamentSettingDateValueDto>, DbTournamentSettingDateValueMapper>();
+        services.AddSingleton<DbTournamentMapper>();
     }
 }
