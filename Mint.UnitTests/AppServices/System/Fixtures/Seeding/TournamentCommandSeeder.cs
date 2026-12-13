@@ -103,7 +103,7 @@ internal static class TournamentCommandSeeder
                 DateValue = futureDate
             });
 
-        // Seed users
+        // Seed users with stats for top users testing
         context.Users.AddRange(
             new UserEntity
             {
@@ -115,10 +115,31 @@ internal static class TournamentCommandSeeder
                 UserName = "alice.smith",
                 CreatedAt = DateTimeOffset.UtcNow,
                 Status = 1
+            },
+            new UserEntity
+            {
+                Id = 2,
+                ExternalUserId = 1002,
+                SystemType = 1,
+                FirstName = "Bob",
+                LastName = "Johnson",
+                UserName = "bob.johnson",
+                CreatedAt = DateTimeOffset.UtcNow,
+                Status = 1
+            },
+            new UserEntity
+            {
+                Id = 3,
+                ExternalUserId = 1003,
+                SystemType = 1,
+                FirstName = "Charlie",
+                LastName = "Brown",
+                UserName = "charlie.brown",
+                CreatedAt = DateTimeOffset.UtcNow,
+                Status = 1
             });
 
-        // Seed user stats with rank points
-        context.UserStats.Add(
+        context.UserStats.AddRange(
             new UserStatsEntity
             {
                 Id = 1,
@@ -127,6 +148,24 @@ internal static class TournamentCommandSeeder
                 TotalWins = 10,
                 TotalLosses = 5,
                 ReferralCount = 2
+            },
+            new UserStatsEntity
+            {
+                Id = 2,
+                UserId = 2,
+                RankPoints = 500,
+                TotalWins = 20,
+                TotalLosses = 8,
+                ReferralCount = 5
+            },
+            new UserStatsEntity
+            {
+                Id = 3,
+                UserId = 3,
+                RankPoints = 100,
+                TotalWins = 3,
+                TotalLosses = 7,
+                ReferralCount = 0
             });
 
         context.SaveChanges();
