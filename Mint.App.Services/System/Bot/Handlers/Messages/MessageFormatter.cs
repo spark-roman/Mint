@@ -297,7 +297,8 @@ public sealed class MessageFormatter(TimeProvider timeProvider) : IMessageFormat
             ["{{end_date}}"] = tournamentData.EndDateText,
             ["{{user_points}}"] = tournamentData.UserPoints.ToString("N0", CultureInfo.InvariantCulture),
             ["{{progress_percent}}"] = tournamentData.ProgressPercent.ToString(CultureInfo.InvariantCulture),
-            ["{{time_left}}"] = tournamentData.TimeLeftText
+            ["{{time_left}}"] = tournamentData.TimeLeftText,
+            ["{{tournament_top}}"] = BuildTournamentTop(tournamentData.TopUsers)
         };
 
         var formattedMessage = replacements.Aggregate(
@@ -305,5 +306,33 @@ public sealed class MessageFormatter(TimeProvider timeProvider) : IMessageFormat
             (current, kvp) => current.Replace(kvp.Key, kvp.Value, StringComparison.InvariantCultureIgnoreCase));
 
         return Task.FromResult(formattedMessage);
+    }
+
+    private static string BuildTournamentTop(IReadOnlyCollection<LeaderboardEntryDto> entries)
+    {
+        if (entries == null || entries.Count == 0)
+        {
+            return "Пока нет участников. Станьте первым! 🚀";
+        }
+
+        var sb = new StringBuilder();
+
+        foreach (var entry in entries)
+        {
+            var escDisplayName = MarkdownV2Escaper.Escape(entry.DisplayName);
+            var escRankName = MarkdownV2Escaper.Escape(entry.RankName);
+
+            var medal = entry.Rank switch
+            {
+                1 => "🥇",
+                2 => "🥈",
+                3 => "🥉",
+                _ => "🎖"
+            };
+
+            sb.AppendLine(CultureInfo.CurrentCulture, $"{medal} **{entry.Rank}.** {escDisplayName} — {escRankName}");
+        }
+
+        return sb.ToString();
     }
 }

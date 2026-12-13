@@ -266,6 +266,9 @@ public sealed class BotInitializer
                 👤 **Ваши очки:** {{user_points}} / {{winning_points}}
                 📈 Прогресс: {{progress_percent}}%
 
+                🏆 **Топ пользователей:**
+                {{tournament_top}}
+
                 ⏱ До завершения: {{time_left}}
                 """,
             IsFinal = false

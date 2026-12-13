@@ -54,6 +54,9 @@ public class TournamentCommandHandlerTests : IClassFixture<TournamentCommandHand
         Assert.Contains("Соревнования за звание лучшего прогнозиста месяца!", result.Message);
         Assert.Contains("500", result.Message);
         Assert.Contains("10", result.Message);
+        Assert.Contains("alice.smith", result.Message);
+        Assert.Contains("bob.johnson", result.Message);
+        Assert.Contains("charlie.brown", result.Message);
         Assert.NotNull(result.Keyboard);
         Assert.Single(result.Keyboard);
         Assert.Equal("🔙 Назад в меню", result.Keyboard[0].Caption);
@@ -171,6 +174,42 @@ public class TournamentCommandHandlerTests : IClassFixture<TournamentCommandHand
         Assert.NotNull(result);
         // 250 / 500 = 50.0%
         Assert.Contains("50.0", result.Message);
+    }
+
+    #endregion
+
+    #region HandleAsync - Top Users Ranking
+
+    /// <summary>
+    /// Verifies that top users are displayed in correct order by rank points (descending).
+    /// Bob=500, Alice=250, Charlie=100.
+    /// </summary>
+    [Fact]
+    public async Task HandleAsync_TopUsers_DisplayedInCorrectOrder()
+    {
+        // Arrange
+        _currentScope = _fixture.CreateScope();
+        var handler = _currentScope.ServiceProvider.GetRequiredService<TournamentCommandHandler>();
+
+        var user = TournamentCommandHandlerFixture.CreateTelegramUserFromDb(_currentScope, externalUserId: 1001);
+
+        // Act
+        var result = await handler.HandleAsync(user, "tournaments", CancellationToken.None);
+
+        // Assert
+        Assert.NotNull(result);
+
+        var bobIndex = result.Message.IndexOf("bob.johnson", StringComparison.OrdinalIgnoreCase);
+        var aliceIndex = result.Message.IndexOf("alice.smith", StringComparison.OrdinalIgnoreCase);
+        var charlieIndex = result.Message.IndexOf("charlie.brown", StringComparison.OrdinalIgnoreCase);
+
+        Assert.True(bobIndex >= 0, "Bob (500 RP) should be in the message");
+        Assert.True(aliceIndex >= 0, "Alice (250 RP) should be in the message");
+        Assert.True(charlieIndex >= 0, "Charlie (100 RP) should be in the message");
+
+        // Bob has most points, so should appear first
+        Assert.True(bobIndex < aliceIndex, "Bob (500 RP) should appear before Alice (250 RP)");
+        Assert.True(aliceIndex < charlieIndex, "Alice (250 RP) should appear before Charlie (100 RP)");
     }
 
     #endregion

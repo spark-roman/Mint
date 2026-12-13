@@ -1,3 +1,5 @@
+using Mint.App.Services.UserInteractive.Profiles.Dto;
+
 namespace Mint.App.Services.System.Bot.Handlers.Commands.Dto;
 
 /// <summary>
@@ -49,4 +51,9 @@ public record TournamentCommandDto
     /// Whether tournament exists
     /// </summary>
     public bool Exists { get; init; }
+
+    /// <summary>
+    /// Top users in the tournament
+    /// </summary>
+    public IReadOnlyCollection<LeaderboardEntryDto> TopUsers { get; init; } = [];
 }

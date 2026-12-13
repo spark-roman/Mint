@@ -4,11 +4,13 @@ using Microsoft.Extensions.Logging;
 using Mint.App.Services.System.Bot.Dto;
 using Mint.App.Services.System.Bot.Handlers.Commands.Dto;
 using Mint.App.Services.System.Bot.Handlers.Messages;
+using Mint.App.Services.UserInteractive.Profiles.Dto;
 using Mint.App.Services.UserInteractive.Profiles.Handlers;
 using Mint.Common.Contracts.Bot.Commands;
 using Mint.Common.Contracts.Tournaments;
 using Mint.Common.Contracts.Users;
 using Mint.Database.Entities.Bot.Commands.Repositories;
+using Mint.Database.Entities.UserInteractive.Stats.Repositories;
 using Mint.Database.Entities.Users.Sessions.Repositories;
 using Mint.Database.Entities.UserInteractive.Tournaments.Repositories;
 using Telegram.Bot.Types;
@@ -22,6 +24,7 @@ public sealed class TournamentCommandHandler(
     IMessageFormatter messageFormatter,
     IUserProfilesHandler profileHandler,
     ITournamentRepository tournamentRepository,
+    IUserStatsRepository statsRepository,
     ILogger<TournamentCommandHandler> logger) : ICommandHandler
 {
     private readonly IScenarioRepository _scenarioRepository = scenarioRepository
@@ -38,6 +41,9 @@ public sealed class TournamentCommandHandler(
 
     private readonly ITournamentRepository _tournamentRepository = tournamentRepository
         ?? throw new ArgumentNullException(nameof(tournamentRepository));
+
+    private readonly IUserStatsRepository _statsRepository = statsRepository
+        ?? throw new ArgumentNullException(nameof(statsRepository));
 
     private readonly ILogger<TournamentCommandHandler> _logger = logger ?? throw new ArgumentNullException(nameof(logger));
 
@@ -100,6 +106,8 @@ public sealed class TournamentCommandHandler(
             ? endDate.Value.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture)
             : "Не указана";
 
+        var topUsers = await GetTopUsersAsync(cancellationToken);
+
         var tournamentData = new TournamentCommandDto
         {
             TournamentName = tournament?.Name ?? string.Empty,
@@ -110,7 +118,8 @@ public sealed class TournamentCommandHandler(
             UserPoints = userPoints,
             ProgressPercent = progressPercent,
             TimeLeftText = timeLeftText,
-            Exists = tournament is not null
+            Exists = tournament is not null,
+            TopUsers = topUsers
         };
 
         var message = await _messageFormatter.FormatTournamentAsync(step.Message, tournamentData, cancellationToken);
@@ -127,5 +136,28 @@ public sealed class TournamentCommandHandler(
             IsFinal = step.IsFinal,
             IsNewMessage = isNewMessage
         };
+    }
+
+    private async Task<List<LeaderboardEntryDto>> GetTopUsersAsync(CancellationToken cancellationToken)
+    {
+        var topStats = await _statsRepository.GetTopStatsByUserIdAsync(10, cancellationToken);
+
+        if (topStats.Count == 0)
+        {
+            return [];
+        }
+
+        var entries = topStats
+            .Select((stat, index) => new LeaderboardEntryDto
+            {
+                Rank = index + 1,
+                ExternalUserId = stat.ExternalUserId,
+                DisplayName = stat.UserName,
+                RankName = stat.RankPoints.ToString("N0", CultureInfo.InvariantCulture) + " RP",
+                RankPoints = stat.RankPoints
+            })
+            .ToList();
+
+        return entries;
     }
 }
