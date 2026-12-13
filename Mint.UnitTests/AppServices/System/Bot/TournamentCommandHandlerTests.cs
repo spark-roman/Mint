@@ -54,9 +54,9 @@ public class TournamentCommandHandlerTests : IClassFixture<TournamentCommandHand
         Assert.Contains("Соревнования за звание лучшего прогнозиста месяца!", result.Message);
         Assert.Contains("500", result.Message);
         Assert.Contains("10", result.Message);
-        Assert.Contains("alice.smith", result.Message);
-        Assert.Contains("bob.johnson", result.Message);
-        Assert.Contains("charlie.brown", result.Message);
+        Assert.Contains("Alice", result.Message);
+        Assert.Contains("Bob", result.Message);
+        Assert.Contains("Charlie", result.Message);
         Assert.NotNull(result.Keyboard);
         Assert.Single(result.Keyboard);
         Assert.Equal("🔙 Назад в меню", result.Keyboard[0].Caption);
@@ -199,9 +199,9 @@ public class TournamentCommandHandlerTests : IClassFixture<TournamentCommandHand
         // Assert
         Assert.NotNull(result);
 
-        var bobIndex = result.Message.IndexOf("bob.johnson", StringComparison.OrdinalIgnoreCase);
-        var aliceIndex = result.Message.IndexOf("alice.smith", StringComparison.OrdinalIgnoreCase);
-        var charlieIndex = result.Message.IndexOf("charlie.brown", StringComparison.OrdinalIgnoreCase);
+        var bobIndex = result.Message.IndexOf("Bob", StringComparison.OrdinalIgnoreCase);
+        var aliceIndex = result.Message.IndexOf("Alice", StringComparison.OrdinalIgnoreCase);
+        var charlieIndex = result.Message.IndexOf("Charlie", StringComparison.OrdinalIgnoreCase);
 
         Assert.True(bobIndex >= 0, "Bob (500 RP) should be in the message");
         Assert.True(aliceIndex >= 0, "Alice (250 RP) should be in the message");
