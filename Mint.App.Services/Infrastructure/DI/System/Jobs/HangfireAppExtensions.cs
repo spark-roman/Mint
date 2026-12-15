@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 using Mint.App.Services.System.DuelsGeneration.Jobs;
 using Mint.App.Services.System.News.Jobs;
+using Mint.App.Services.System.Tournaments.Jobs;
 using Mint.App.Services.System.WinCalculation.Jobs;
 
 namespace Mint.App.Services.Infrastructure.DI.System.Jobs;
@@ -24,6 +25,15 @@ public static class HangfireAppExtensions
             "duel-jobs",
             () => serviceProvider.GetRequiredService<DuelPayoutPipelineJob>().ExecuteAsync(),
             "0 4 * * *",
+            new RecurringJobOptions
+            {
+                TimeZone = TimeZoneInfo.Utc
+            });
+
+        jobManager.AddOrUpdate(
+            "tournament-completion-job",
+            () => serviceProvider.GetRequiredService<TournamentCompletionJob>().ExecuteAsync(),
+            "30 4 * * *",
             new RecurringJobOptions
             {
                 TimeZone = TimeZoneInfo.Utc

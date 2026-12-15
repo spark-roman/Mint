@@ -6,6 +6,7 @@ using Mint.App.Services.Infrastructure.DI.System.Duels;
 using Mint.App.Services.Infrastructure.DI.System.News;
 using Mint.App.Services.Infrastructure.DI.System.Referral;
 using Mint.App.Services.Infrastructure.DI.System.Settings;
+using Mint.App.Services.Infrastructure.DI.System.Tournaments;
 using Mint.App.Services.Infrastructure.DI.UserInteractive.Bonuses;
 using Mint.App.Services.Infrastructure.DI.UserInteractive.Leaderboards;
 using Mint.App.Services.Infrastructure.DI.UserInteractive.Profiles;
@@ -49,5 +50,6 @@ public static class RegisterAppServicesExtensions
         services.RegisterDuelsServices();
         services.RegisterSettingsServices();
         services.RegisterReferralServices();
+        services.RegisterTournamentServices();
     }
 }
